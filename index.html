@@ -769,16 +769,7 @@ contractData.forEach(c=>{
 // ВКЛАДКИ
 // ======================================================
 
-document.querySelectorAll('[data-tab]').forEach(b=>{
- b.onclick = ()=>{
-  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active', x===b));
-  ['company','upgrades','contracts','shop','leaderboard','chat','finance'].forEach(id=>{
-   const el = document.getElementById(id);
-   if(el) el.hidden = id !== b.dataset.tab;
-  });
-  if(typeof window.__onTabChange === 'function') window.__onTabChange(b.dataset.tab);
- };
-});
+
 
 document.querySelectorAll('.projectChoice').forEach(el=>{
  el.onclick = ()=>{
@@ -1262,6 +1253,31 @@ function bootstrapEngagement(){
  save();
  if(canClaimDaily()) showDailyModal();
 }
+
+// ======================================================
+// ВКЛАДКИ (финальная привязка)
+// ======================================================
+
+function switchGameTab(tab){
+ document.querySelectorAll('[data-tab]').forEach(btn=>{
+  btn.classList.toggle('active', btn.dataset.tab === tab);
+ });
+
+ ['company','upgrades','contracts','shop','leaderboard','chat','finance'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.hidden = id !== tab;
+ });
+
+ if(chatTimer){ clearInterval(chatTimer); chatTimer = null; }
+
+ if(tab === 'leaderboard') loadLeaderboard();
+ if(tab === 'chat'){ loadChat(); chatTimer = setInterval(loadChat, 5000); }
+ if(tab === 'finance') renderEconomy();
+}
+
+document.querySelectorAll('[data-tab]').forEach(btn=>{
+ btn.onclick = ()=>switchGameTab(btn.dataset.tab);
+});
 
 // ======================================================
 // СТАРТ

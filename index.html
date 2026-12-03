@@ -203,9 +203,9 @@ if(!Array.isArray(s.contractsTaken)){
  s.contractsTaken=[];
 }
 
-if(!projectTypes[s.projectType]){
+if(!['residential','office','industrial'].includes(s.projectType)){
  s.projectType='residential';
-}
+} 
 
 const stages=['Фундамент','Монолитный каркас','Кладка стен','Кровля и фасад','Сдача объекта'];
 const costs=[0,700,1100,1500,2000];

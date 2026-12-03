@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0a0f16">
-<title>СТРОЙМАГНАТ 1.2</title>
+<title>СТРОЙМАГНАТ 1.3</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#0a0f16;--bg2:#0f1822;--glass:rgba(30,45,60,.55);--glass2:rgba(40,60,80,.7);--border:rgba(120,160,200,.15);--border2:rgba(120,160,200,.28);--gold:#ffc247;--gold2:#ff9a3c;--green:#4ade80;--red:#f87171;--muted:#8ba0b8;--text:#eaf2fc}
@@ -24,26 +24,83 @@ body{margin:0;background:radial-gradient(circle at 20% 0%, rgba(96,165,250,.08),
 .stat b{font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .cash-bump{animation:cashBump .45s ease}
 @keyframes cashBump{0%{transform:scale(1)}40%{transform:scale(1.12);filter:brightness(1.4)}100%{transform:scale(1)}}
+
+/* === НОВАЯ СЦЕНА === */
 .env-bar{display:flex;justify-content:space-between;background:rgba(0,0,0,.2);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:12px;font-weight:700}
 .env-item{display:flex;align-items:center;gap:6px}
-.scene{border-radius:20px;height:180px;position:relative;overflow:hidden;margin-bottom:14px;border:1px solid var(--border);transition:background 2s ease}
-.scene.winter{background:linear-gradient(180deg,#b3c6d6 0%,#e0eaf3 50%,#8ca1b5 100%)}
-.scene.spring{background:linear-gradient(180deg,#87ceeb 0%,#a8d8ea 40%,#7ec850 100%)}
-.scene.summer{background:linear-gradient(180deg,#4ea8de 0%,#80ced7 40%,#5a9440 100%)}
-.scene.autumn{background:linear-gradient(180deg,#ffb88c 0%,#ff8b6f 30%,#b5651d 100%)}
-.scene .sun{position:absolute;right:32px;top:24px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#ffd166);box-shadow:0 0 40px rgba(255,220,130,.85)}
-.scene .weather-icon{position:absolute;left:20px;top:20px;font-size:40px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
-.city{position:absolute;bottom:60px;left:0;right:0;height:80px;display:flex;align-items:end;gap:8px;padding:0 16px}
-.building{background:#c5d3d8;border:2px solid #8fa3ab;position:relative;width:48px;box-shadow:inset -6px 0 rgba(0,0,0,.08);border-radius:3px 3px 0 0}
-.building:before{content:"";position:absolute;inset:8px 5px;background:repeating-linear-gradient(90deg,#7ba4b3 0 6px,transparent 6px 12px),repeating-linear-gradient(0deg,transparent 0 12px,#c5d3d8 12px 16px)}
-.b1{height:46px}.b2{height:70px}.b3{height:56px}
-.site{position:absolute;bottom:0;height:60px;left:0;right:0;background:repeating-linear-gradient(165deg,#8b6a3f 0 12px,#6d5331 12px 24px)}
-.site-label{position:absolute;bottom:12px;left:14px;background:rgba(10,15,22,.75);backdrop-filter:blur(8px);padding:7px 12px;border-radius:10px;font-size:11px;font-weight:800}
-.npc{position:absolute;bottom:35px;font-size:20px;z-index:10}
-.npc-1{left:10%}.npc-2{left:80%;bottom:25px;animation:walk 4s infinite alternate}
-@keyframes walk{0%{transform:scaleX(1)}49%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
+
+.scene{border-radius:20px;height:240px;position:relative;overflow:hidden;margin-bottom:14px;border:1px solid var(--border);box-shadow:inset 0 0 40px rgba(0,0,0,.2)}
+.sky{position:absolute;inset:0;transition:background 2s ease}
+.scene.winter .sky{background:linear-gradient(180deg,#b3c6d6 0%,#e0eaf3 60%,#e0eaf3 60%)}
+.scene.spring .sky{background:linear-gradient(180deg,#87ceeb 0%,#a8d8ea 60%,#7ec850 60%)}
+.scene.summer .sky{background:linear-gradient(180deg,#4ea8de 0%,#80ced7 60%,#5a9440 60%)}
+.scene.autumn .sky{background:linear-gradient(180deg,#ffb88c 0%,#ff8b6f 60%,#b5651d 60%)}
+
+.sun{position:absolute;top:24px;right:32px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#fff9c4,#ffd166);box-shadow:0 0 40px rgba(255,220,130,.9);animation:sunPulse 4s ease-in-out infinite}
+@keyframes sunPulse{0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(255,220,130,.9)}50%{transform:scale(1.1);box-shadow:0 0 60px rgba(255,220,130,1)}}
+
+.clouds{position:absolute;inset:0;pointer-events:none}
+.cloud{position:absolute;background:#fff;border-radius:50px;opacity:.8}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.c1{width:60px;height:20px;top:40px;left:-80px;animation:cloudMove 30s linear infinite}
+.c1::before{width:30px;height:30px;top:-12px;left:10px}
+.c1::after{width:24px;height:24px;top:-8px;left:30px}
+.c2{width:80px;height:24px;top:80px;left:-120px;animation:cloudMove 45s linear infinite;animation-delay:-10s}
+.c2::before{width:40px;height:40px;top:-16px;left:12px}
+.c2::after{width:32px;height:32px;top:-10px;left:40px}
+.c3{width:50px;height:16px;top:20px;left:-70px;animation:cloudMove 35s linear infinite;animation-delay:-25s}
+.c3::before{width:26px;height:26px;top:-10px;left:8px}
+.c3::after{width:20px;height:20px;top:-6px;left:24px}
+@keyframes cloudMove{from{transform:translateX(0)}to{transform:translateX(600px)}}
+
+.ground{position:absolute;bottom:0;left:0;right:0;height:40%;background:repeating-linear-gradient(165deg,#8b6a3f 0 12px,#6d5331 12px 24px)}
+.scene.winter .ground{background:repeating-linear-gradient(165deg,#e0eaf3 0 12px,#c5d3d8 12px 24px)}
+.scene.autumn .ground{background:repeating-linear-gradient(165deg,#b5651d 0 12px,#8b4513 12px 24px)}
+
+.construction{position:absolute;bottom:30%;left:50%;transform:translateX(-50%);width:180px;height:140px;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.pit{position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(180deg,#4a3728,#2a1f15);border-radius:4px 4px 0 0;opacity:0;transition:opacity .6s ease}
+.pit::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.1) 6px 12px)}
+.foundation{position:absolute;bottom:0;left:0;width:0%;height:12px;background:linear-gradient(180deg,#9aa7a7,#6b7878);border-radius:2px;border:1px solid #8a9797;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+.building{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:60%;height:0%;display:flex;flex-direction:column-reverse;align-items:stretch;transition:height .8s cubic-bezier(.4,0,.2,1)}
+.floor{flex:1;background:repeating-linear-gradient(0deg,#c5d3d8 0 8px,#8fa3ab 8px 10px);border:1px solid #7a8a92;border-bottom:none;position:relative}
+.floor::before{content:'';position:absolute;inset:2px 4px;background:repeating-linear-gradient(90deg,#4a7a8c 0 5px,transparent 5px 10px);opacity:.8}
+.floor:first-child{border-radius:0 0 2px 2px}
+
+.scene.office .floor{background:repeating-linear-gradient(0deg,#b8d5dc 0 8px,#6ba3b8 8px 10px)}
+.scene.office .floor::before{background:repeating-linear-gradient(90deg,#397d99 0 5px,transparent 5px 10px)}
+.scene.industrial .floor{background:repeating-linear-gradient(0deg,#d6c6a5 0 8px,#a89878 8px 10px)}
+.scene.industrial .floor::before{background:repeating-linear-gradient(90deg,#718c91 0 8px,transparent 8px 14px)}
+.scene.luxury .floor{background:repeating-linear-gradient(0deg,#ffd700 0 8px,#c9a227 8px 10px)}
+.scene.luxury .floor::before{background:repeating-linear-gradient(90deg,#8b6914 0 5px,transparent 5px 10px)}
+
+.roof{position:absolute;top:-12px;left:-6px;right:-6px;height:14px;background:linear-gradient(135deg,#e4a52e,#b87a1a);border-radius:4px 4px 0 0;opacity:0;transition:opacity .6s ease;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+
+.crane{position:absolute;bottom:12px;right:-20px;width:4px;height:120px;background:linear-gradient(180deg,#ffc247,#c99222);z-index:4}
+.crane-tower{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 6px,rgba(0,0,0,.15) 6px 8px)}
+.crane-jib{position:absolute;top:0;left:-40px;width:90px;height:4px;background:#ffc247;transform-origin:40px center;animation:craneSwing 6s ease-in-out infinite}
+.crane-cable{position:absolute;top:4px;left:60px;width:1px;height:50px;background:#666}
+.crane-hook{position:absolute;top:54px;left:54px;font-size:14px;animation:hookBob 3s ease-in-out infinite}
+@keyframes craneSwing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes hookBob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+.workers{position:absolute;bottom:4px;left:0;right:0;height:40px;pointer-events:none}
+.worker{position:absolute;font-size:20px;bottom:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.w1{left:10%;animation:workerWalk 8s ease-in-out infinite}
+.w2{right:15%;animation:workerWalk 10s ease-in-out infinite reverse}
+.truck{position:absolute;bottom:0;font-size:22px;animation:truckDrive 15s linear infinite}
+@keyframes workerWalk{0%,100%{transform:translateX(0) scaleX(1)}25%{transform:translateX(20px) scaleX(1)}50%{transform:translateX(20px) scaleX(-1)}75%{transform:translateX(0) scaleX(-1)}}
+@keyframes truckDrive{0%{transform:translateX(-80px)}100%{transform:translateX(600px)}}
+
+.dust{position:absolute;bottom:30%;left:50%;transform:translateX(-50%);width:100px;height:60px;pointer-events:none;z-index:10}
+.dust-particle{position:absolute;width:6px;height:6px;background:#a89878;border-radius:50%;opacity:0;animation:dustFloat 1s ease-out forwards}
+@keyframes dustFloat{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+
+.site-label{position:absolute;bottom:8px;left:12px;background:rgba(10,15,22,.8);backdrop-filter:blur(8px);padding:6px 10px;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:.5px;border:1px solid rgba(255,194,71,.3);color:var(--gold);z-index:10}
+
 .progress{height:12px;background:rgba(0,0,0,.4);border-radius:100px;overflow:hidden;margin:14px 0 10px;border:1px solid rgba(255,255,255,.05)}
 .fill{height:100%;width:0;background:linear-gradient(90deg,#4ade80,#22c55e);border-radius:100px;transition:width .4s cubic-bezier(.4,0,.2,1);box-shadow:0 0 12px rgba(74,222,128,.5)}
+
 button{border:0;border-radius:14px;padding:14px;font-weight:800;font-size:14px;cursor:pointer;color:#1a1206;background:linear-gradient(135deg,var(--gold),var(--gold2));width:100%;margin-top:8px;box-shadow:0 4px 14px rgba(255,194,71,.25);transition:transform .1s ease}
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
@@ -102,13 +159,27 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div class="env-item" id="envWeather">☀️ Ясно (+10%)</div>
  </div>
 
- <div class="scene summer" id="constructionScene">
+ <!-- НОВАЯ ОЖИВЛЕННАЯ СЦЕНА -->
+ <div class="scene summer residential" id="constructionScene">
+  <div class="sky"></div>
   <div class="sun"></div>
-  <div class="weather-icon" id="sceneWeatherIcon">☀️</div>
-  <div class="city"><div class="building b1"></div><div class="building b2" id="mainTower"></div><div class="building b3"></div></div>
-  <div class="npc npc-1">👷</div>
-  <div class="npc npc-2">🚚</div>
-  <div class="site"></div>
+  <div class="clouds"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
+  <div class="construction" id="constructionZone">
+   <div class="pit" id="scenePit"></div>
+   <div class="foundation" id="sceneFoundation"></div>
+   <div class="building" id="sceneBuilding">
+    <div class="floor"></div><div class="floor"></div><div class="floor"></div><div class="floor"></div><div class="floor"></div>
+    <div class="roof" id="sceneRoof"></div>
+   </div>
+   <div class="crane"><div class="crane-tower"></div><div class="crane-jib"><div class="crane-cable"></div><div class="crane-hook">🧱</div></div></div>
+  </div>
+  <div class="ground"></div>
+  <div class="workers">
+   <div class="worker w1">👷‍♂️</div>
+   <div class="worker w2">👷‍♀️</div>
+   <div class="truck">🚛</div>
+  </div>
+  <div class="dust" id="sceneDust"></div>
   <div class="site-label" id="sceneLabel">УЧАСТОК №1 · ПОДГОТОВКА</div>
  </div>
 
@@ -197,25 +268,19 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  </section>
 
  <div class="notice" style="text-align:center;font-size:11px;color:var(--muted);padding:12px">
-  Версия 1.2 · <span id="cloudStatus">Загрузка...</span>
+  Версия 1.3 · <span id="cloudStatus">Загрузка...</span>
  </div>
 </div>
 
 <div class="modal-overlay" id="modalOverlay">
- <div class="modal">
-  <div id="modalBody"></div>
-  <button id="modalBtn">Ок</button>
- </div>
+ <div class="modal"><div id="modalBody"></div><button id="modalBtn">Ок</button></div>
 </div>
 <div class="toast" id="toast"></div>
 
 <div class="modal-overlay" id="minigameOverlay">
  <div class="modal" style="text-align:center">
   <h2>Нажми в зеленой зоне!</h2>
-  <div class="mg-track">
-   <div class="mg-target"></div>
-   <div class="mg-line" id="mgLine"></div>
-  </div>
+  <div class="mg-track"><div class="mg-target"></div><div class="mg-line" id="mgLine"></div></div>
   <button id="mgStopBtn" style="padding:20px;font-size:18px">🔨 СТРОИТЬ</button>
  </div>
 </div>
@@ -262,7 +327,7 @@ const ACHIEVEMENTS = [
  { id:'a4', name:'Богач', desc:'Накопить 50 000 ₽', icon:'💎', reward:5000, cond:()=>s.cash>=50000 },
  { id:'a5', name:'Трудяга', desc:'Выполнить 100 работ', icon:'⚒️', reward:1000, cond:()=>s.workActions>=100 }
 ];
-const STAGES = ['Фундамент','Монолитный каркас','Кладка стен','Кровля и фасад','Сдача объекта'];
+const STAGES = ['Фундамент','Каркас','Стены','Кровля','Сдача'];
 const WEATHERS = [{ name:'Солнечно', mult:1.1, icon:'☀️' }, { name:'Ясно', mult:1.0, icon:'⛅' }, { name:'Дождь', mult:0.7, icon:'🌧️' }];
 const SEASONS = [{ name:'Зима', mult:0.9, icon:'❄️', class:'winter' },{ name:'Весна', mult:1.0, icon:'🌱', class:'spring' },{ name:'Лето', mult:1.1, icon:'☀️', class:'summer' },{ name:'Осень', mult:0.95, icon:'🍂', class:'autumn' }];
 
@@ -279,8 +344,8 @@ function updateEnv(){
  currentWeather = WEATHERS[todayHash % 3];
  document.getElementById('envSeason').innerHTML = `${currentSeason.icon} ${currentSeason.name} (${Math.round((currentSeason.mult-1)*100)}%)`;
  document.getElementById('envWeather').innerHTML = `${currentWeather.icon} ${currentWeather.name} (${Math.round((currentWeather.mult-1)*100)}%)`;
- document.getElementById('sceneWeatherIcon').textContent = currentWeather.icon;
- document.getElementById('constructionScene').className = 'scene ' + currentSeason.class;
+ const scene = document.getElementById('constructionScene');
+ scene.className = 'scene ' + currentSeason.class + ' ' + s.projectType;
 }
 
 function haptic(type='light'){ try{ tg?.HapticFeedback?.impactOccurred(type); }catch(e){} }
@@ -320,11 +385,29 @@ function playMinigame(){
  });
 }
 
+function spawnDust() {
+ const container = document.getElementById('constructionZone');
+ for (let i = 0; i < 6; i++) {
+  const p = document.createElement('div');
+  p.className = 'dust-particle';
+  p.style.left = (Math.random() * 100 - 30) + 'px';
+  p.style.bottom = '20px';
+  p.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+  p.style.setProperty('--dy', (-Math.random() * 50 - 10) + 'px');
+  container.appendChild(p);
+  setTimeout(() => p.remove(), 1000);
+ }
+}
+
 async function doWork(){
  if(s.progress >= 100 || isWorking) return;
  isWorking = true;
  document.getElementById('workBtn').disabled = true;
  const mult = await playMinigame();
+ 
+ // Эффект пыли при ударе
+ spawnDust();
+
  const basePower = s.power + (s.crane ? 10 : 0);
  let envMult = currentWeather.mult * currentSeason.mult;
  let techBonus = 1;
@@ -340,9 +423,11 @@ async function doWork(){
  s.cash -= cost;
  s.progress = Math.min(100, s.progress + gain);
  s.workActions = (s.workActions||0) + 1;
+ 
  if(mult === 2.0) toast(`ИДЕАЛЬНО! +${gain}% к прогрессу`);
  else if(mult === 1.0) toast(`Хорошо! +${gain}% к прогрессу`);
  else toast(`Слабо... +${gain}% к прогрессу`);
+ 
  checkAchievements();
  isWorking = false;
  render();
@@ -368,6 +453,38 @@ function buyTech(t) {
  toast('Куплено!');
  render();
  save();
+}
+
+function updateScene() {
+ const building = document.getElementById('sceneBuilding');
+ const pit = document.getElementById('scenePit');
+ const foundation = document.getElementById('sceneFoundation');
+ const roof = document.getElementById('sceneRoof');
+ const label = document.getElementById('sceneLabel');
+ 
+ // Котлован
+ if (s.stage === 0 && s.progress < 60) pit.style.opacity = 1;
+ else pit.style.opacity = 0;
+ 
+ // Фундамент
+ if (s.stage === 0) foundation.style.width = Math.min(100, s.progress * 1.5) + '%';
+ else foundation.style.width = '100%';
+ 
+ // Высота здания
+ let heightPercent = 0;
+ if (s.stage === 0) heightPercent = 0;
+ else if (s.stage === 1) heightPercent = 15 + (s.progress / 100) * 35;
+ else if (s.stage === 2) heightPercent = 50 + (s.progress / 100) * 25;
+ else if (s.stage === 3) heightPercent = 75 + (s.progress / 100) * 25;
+ else heightPercent = 100;
+ building.style.height = heightPercent + '%';
+ 
+ // Крыша
+ if (s.stage >= 3) roof.style.opacity = 1;
+ else roof.style.opacity = 0;
+ 
+ // Надпись
+ label.textContent = 'УЧАСТОК №' + (s.completed + 1) + ' · ' + STAGES[s.stage].toUpperCase() + ' ' + Math.floor(s.progress) + '%';
 }
 
 function render(){
@@ -426,6 +543,7 @@ function render(){
  else { document.getElementById('spinBtn').disabled = true; document.getElementById('spinBtn').textContent = 'Завтра'; }
 
  updateEnv();
+ updateScene(); // <--- ОБНОВЛЯЕМ СЦЕНУ
  animateCash();
 }
 

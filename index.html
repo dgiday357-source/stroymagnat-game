@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0a0f16">
-<title>СТРОЙМАГНАТ 2.0</title>
+<title>СТРОЙМАГНАТ 2.1</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#0a0f16;--bg2:#0f1822;--glass:rgba(30,45,60,.55);--glass2:rgba(40,60,80,.7);--border:rgba(120,160,200,.15);--border2:rgba(120,160,200,.28);--gold:#ffc247;--gold2:#ff9a3c;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--muted:#8ba0b8;--text:#eaf2fc}
@@ -25,20 +25,16 @@ body{margin:0;background:radial-gradient(circle at 20% 0%,rgba(96,165,250,.08),t
 .cash-bump{animation:cashBump .45s ease}
 @keyframes cashBump{0%{transform:scale(1)}40%{transform:scale(1.12);filter:brightness(1.4)}100%{transform:scale(1)}}
 
-/* Market ticker */
 .market-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
 .market-item{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;padding:8px;font-size:11px;text-align:center}
 .market-item small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}
 .market-item b{display:block;font-size:14px;margin-top:2px}
-.trend-up{color:var(--red)}
-.trend-down{color:var(--green)}
-.trend-flat{color:var(--muted)}
+.trend-up{color:var(--red)} .trend-down{color:var(--green)} .trend-flat{color:var(--muted)}
 
-/* ENV bar */
 .env-bar{display:flex;justify-content:space-between;background:rgba(0,0,0,.2);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:12px;font-weight:700}
 .env-item{display:flex;align-items:center;gap:6px}
 
-/* Scene */
+/* === SCENE 2.1 === */
 .scene{border-radius:20px;height:220px;position:relative;overflow:hidden;margin-bottom:14px;border:1px solid var(--border);box-shadow:inset 0 0 40px rgba(0,0,0,.2)}
 .sky{position:absolute;inset:0;transition:background 2s ease}
 .scene.winter .sky{background:linear-gradient(180deg,#b3c6d6 0%,#e0eaf3 100%)}
@@ -60,13 +56,35 @@ body{margin:0;background:radial-gradient(circle at 20% 0%,rgba(96,165,250,.08),t
 .ground{position:absolute;bottom:0;left:0;right:0;height:40%;background:repeating-linear-gradient(165deg,#8b6a3f 0 12px,#6d5331 12px 24px)}
 .scene.winter .ground{background:repeating-linear-gradient(165deg,#e0eaf3 0 12px,#c5d3d8 12px 24px)}
 .scene.autumn .ground{background:repeating-linear-gradient(165deg,#b5651d 0 12px,#8b4513 12px 24px)}
+
 .construction{position:absolute;bottom:30%;left:50%;transform:translateX(-50%);width:180px;height:140px;display:flex;align-items:flex-end;justify-content:center;z-index:5}
 .pit{position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(180deg,#4a3728,#2a1f15);border-radius:4px 4px 0 0;opacity:0;transition:opacity .6s}
 .foundation{position:absolute;bottom:0;left:0;width:0%;height:12px;background:linear-gradient(180deg,#9aa7a7,#6b7878);border-radius:2px;border:1px solid #8a9797;transition:width .6s}
-.building{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:60%;height:0%;display:flex;flex-direction:column-reverse;align-items:stretch;transition:height .8s}
+
+/* Base building structure */
+.building{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:60%;height:0%;display:flex;flex-direction:column-reverse;align-items:stretch;transition:height .8s cubic-bezier(.4,0,.2,1)}
 .floor{flex:1;background:repeating-linear-gradient(0deg,#c5d3d8 0 8px,#8fa3ab 8px 10px);border:1px solid #7a8a92;border-bottom:none;position:relative}
 .floor::before{content:'';position:absolute;inset:2px 4px;background:repeating-linear-gradient(90deg,#4a7a8c 0 5px,transparent 5px 10px);opacity:.8}
 .roof{position:absolute;top:-12px;left:-6px;right:-6px;height:14px;background:linear-gradient(135deg,#e4a52e,#b87a1a);border-radius:4px 4px 0 0;opacity:0;transition:opacity .6s}
+
+/* --- CUSTOM BUILDING SHAPES --- */
+/* Дача */
+.scene.cottage .building{width:70%}
+.scene.cottage .floor{background:#d6c6a5;border-color:#9c8c6b}
+.scene.cottage .floor::before{background:repeating-linear-gradient(90deg,#718c91 0 4px,transparent 4px 12px)}
+.scene.cottage .roof{background:linear-gradient(135deg,#cd5c5c,#8b3a3a);clip-path:polygon(50% 0, 100% 100%, 0 100%);height:30px;top:-30px;left:-2px;right:-2px;border-radius:0}
+
+/* Промзона (широкая) */
+.scene.industrial .building{width:90%}
+.scene.industrial .floor{background:#bcae8d;border-color:#758d91}
+.scene.industrial .floor::before{background:repeating-linear-gradient(90deg,#4a7a8c 0 12px,transparent 12px 16px)}
+.scene.industrial .roof{height:8px;top:-8px;border-radius:2px;background:#555}
+
+/* Небоскрёб (узкий и высокий) */
+.scene.skyscraper .building{width:40%}
+.scene.skyscraper .floor{background:repeating-linear-gradient(0deg,#a3c4d1 0 10px,#6b8a99 10px 12px)}
+.scene.skyscraper .roof{background:linear-gradient(135deg,#ffc247,#ff9a3c);height:6px;border-radius:2px;top:-6px}
+
 .crane{position:absolute;bottom:12px;right:-20px;width:4px;height:120px;background:linear-gradient(180deg,#ffc247,#c99222);z-index:4}
 .crane-tower{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 6px,rgba(0,0,0,.15) 6px 8px)}
 .crane-jib{position:absolute;top:0;left:-40px;width:90px;height:4px;background:#ffc247;transform-origin:40px center;animation:craneSwing 6s ease-in-out infinite}
@@ -99,21 +117,16 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .upgrade small{color:var(--muted);font-size:11px;line-height:1.4}
 .upgrade button{font-size:12px;padding:10px}
 
-/* Project card */
 .project-card{background:var(--glass2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;transition:border-color .2s}
-.project-card.locked{opacity:.5}
+.project-card.locked{opacity:.7;border-color:#552222}
 .project-card.active{border-color:var(--gold);box-shadow:0 0 20px rgba(255,194,71,.2)}
 .project-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .project-head b{font-size:15px}
 .project-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
-.project-req{font-size:11px;color:var(--red);margin-top:6px}
+.project-req{font-size:11px;color:var(--red);margin-top:6px;background:rgba(248,113,113,.1);padding:4px 8px;border-radius:6px;display:inline-block}
 
-/* Tender */
 .tender-card{background:linear-gradient(135deg,rgba(255,194,71,.1),rgba(255,154,60,.05));border:1px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px;position:relative;overflow:hidden}
-.tender-card::before{content:'';position:absolute;top:0;right:0;width:80px;height:80px;background:radial-gradient(circle,rgba(255,194,71,.2),transparent);border-radius:50%}
 .tender-timer{position:absolute;top:8px;right:8px;font-size:10px;background:var(--red);color:#fff;padding:3px 8px;border-radius:100px;font-weight:700}
-
-/* Rival */
 .rival-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
 .rival-row:last-child{border-bottom:0}
 .rival-row.me{color:var(--gold);font-weight:800}
@@ -164,8 +177,8 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  </div>
 
  <div class="market-bar">
-  <div class="market-item"><small>МАТЕРИАЛЫ</small><b id="matPrice">10 ₽</b><span id="matTrend" class="trend-flat">→</span></div>
-  <div class="market-item"><small>ТОПЛИВО</small><b id="fuelPrice">20 ₽</b><span id="fuelTrend" class="trend-flat">→</span></div>
+  <div class="market-item"><small>МАТЕРИАЛЫ</small><b id="matPrice">10 ₽</b></div>
+  <div class="market-item"><small>ТОПЛИВО</small><b id="fuelPrice">20 ₽</b></div>
   <div class="market-item"><small>СКЛАД</small><b id="stockCount">0</b><span class="muted">ед.</span></div>
  </div>
 
@@ -174,7 +187,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div class="env-item" id="envWeather">☀️ Ясно (+10%)</div>
  </div>
 
- <div class="scene summer residential" id="constructionScene">
+ <div class="scene summer cottage" id="constructionScene">
   <div class="sky"></div>
   <div class="sun"></div>
   <div class="clouds"><div class="cloud c1"></div><div class="cloud c2"></div></div>
@@ -194,7 +207,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  </div>
 
  <section class="card">
-  <div class="cardhead"><h2 id="projectName">Жилой дом</h2><span class="muted" id="stage">Фундамент</span></div>
+  <div class="cardhead"><h2 id="projectName">Дача</h2><span class="muted" id="stage">Фундамент</span></div>
   <div class="progress"><div class="fill" id="progress"></div></div>
   <div class="cardhead"><span class="muted" id="progressText">Готовность: 0%</span><span class="muted" id="workers">Бригада: 3</span></div>
   <button id="workBtn">🔨 Выполнить работу</button>
@@ -209,14 +222,12 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <button data-tab="finance"><span>💰</span><span>Финансы</span></button>
  </div>
 
- <!-- ПРОЕКТЫ -->
  <section class="card" id="projects">
   <h2>🏗️ Доступные проекты</h2>
   <p class="muted">Для крупных объектов нужны опыт и бригада.</p>
   <div id="projectList" style="margin-top:12px"></div>
  </section>
 
- <!-- РЫНОК -->
  <section class="card" id="market" hidden>
   <h2>📈 Рынок материалов</h2>
   <p class="muted">Цены меняются каждый день. Покупай дёшево — строй выгодно.</p>
@@ -239,7 +250,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   </div>
  </section>
 
- <!-- КОНКУРЕНЦИЯ -->
  <section class="card" id="competition" hidden>
   <h2>⚔️ Тендеры и конкуренты</h2>
   <p class="muted">Срочные заказы — их надо выхватывать у конкурентов. Победа даёт большой куш.</p>
@@ -249,7 +259,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <button class="secondary" id="refreshRivals" style="margin-top:10px">🔄 Обновить рейтинг</button>
  </section>
 
- <!-- КОМПАНИЯ -->
  <section class="card" id="company" hidden>
   <h2>📋 Твоя компания</h2>
   <div class="grid" style="margin-top:10px">
@@ -267,7 +276,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
    <button class="secondary" id="dailyClaimBtn">Забрать награду</button>
   </div>
   <div class="card" style="margin-top:12px;background:rgba(0,0,0,.2)">
-   <div class="cardhead"><h3>🚜 Улучшения</h3></div>
+   <div class="cardhead"><h3>🚜 Улучшения и Найм</h3></div>
    <div class="grid" id="upgradesList"></div>
   </div>
   <div class="card" style="margin-top:12px;background:rgba(0,0,0,.2)">
@@ -287,7 +296,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <button id="sendChatBtn">📩 Отправить</button>
  </section>
 
- <!-- ФИНАНСЫ -->
  <section class="card" id="finance" hidden>
   <h2>💰 Финансовый отчёт</h2>
   <div class="grid" style="margin-bottom:12px">
@@ -309,7 +317,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  </section>
 
  <div class="notice" style="text-align:center;font-size:11px;color:var(--muted);padding:12px">
-  Версия 2.0 · <span id="cloudStatus">Загрузка...</span>
+  Версия 2.1 · <span id="cloudStatus">Загрузка...</span>
  </div>
 </div>
 
@@ -323,21 +331,18 @@ const tg = window.Telegram?.WebApp;
 const initData = tg?.initData || '';
 const fmt = n => Math.floor(n).toLocaleString('ru-RU');
 
-// === ДЕФОЛТЫ ===
 const defaults = {
  companyName:'Моя компания', cash:5000, rep:0, progress:0, stage:0,
  workers:3, power:10, crew:false, mixer:false, crane:false, foreman:false,
  completed:0, projectId:'cottage', dailyStreak:0, dailyClaimDate:null, lastWheelSpin:null,
  materials:20, fuel:10, insured:false, debt:0, creditScore:100,
  totalRevenue:0, totalExpenses:0, totalTax:0, economyHistory:[], achievements:[],
- lastMarketUpdate:null, matPrice:10, fuelPrice:20, tenderList:null, lastTenderUpdate:null,
- pendingTender:null
+ lastMarketUpdate:null, matPrice:10, fuelPrice:20, tenderList:null, lastTenderUpdate:null
 };
 let s = { ...defaults, ...JSON.parse(localStorage.getItem('stroymagnat_save')||'{}') };
 s.achievements = Array.isArray(s.achievements) ? s.achievements : [];
 s.economyHistory = Array.isArray(s.economyHistory) ? s.economyHistory : [];
 
-// === ПРОЕКТЫ ===
 const PROJECTS = [
  { id:'cottage', name:'Дача', icon:'🏡', cost:3000, revenue:5500, floors:2, reqRep:0, reqWorkers:1, risk:0.05, stageCount:3 },
  { id:'residential', name:'Жилой дом', icon:'🏙️', cost:8000, revenue:15000, floors:12, reqRep:0, reqWorkers:2, risk:0.08, stageCount:5 },
@@ -351,7 +356,7 @@ const PROJECTS = [
 
 const STAGES = ['Фундамент','Каркас','Стены','Кровля','Отделка','Сдача','Финал'];
 const UPGRADES = [
- { id:'crew', name:'👷 Бригада', desc:'+5 к силе, +2 рабочих', cost:900, power:5, workers:2 },
+ { id:'crew', name:'👷 Нанять бригаду', desc:'+2 рабочих, +5 к силе', cost:900, power:5, workers:2 },
  { id:'mixer', name:'🚚 Миксер', desc:'+5 к силе', cost:1400, power:5, workers:0 },
  { id:'crane', name:'🏗️ Кран', desc:'+10 к силе', cost:3000, power:10, workers:0 },
  { id:'foreman', name:'📐 Прораб', desc:'+5 к силе', cost:1800, power:5, workers:0 }
@@ -367,7 +372,6 @@ const ACHIEVEMENTS = [
 const WEATHERS = [{ name:'Солнечно', mult:1.1, icon:'☀️' },{ name:'Ясно', mult:1.0, icon:'⛅' },{ name:'Дождь', mult:0.7, icon:'🌧️' }];
 const SEASONS = [{ name:'Зима', mult:0.9, icon:'❄️', class:'winter' },{ name:'Весна', mult:1.0, icon:'🌱', class:'spring' },{ name:'Лето', mult:1.1, icon:'☀️', class:'summer' },{ name:'Осень', mult:0.95, icon:'🍂', class:'autumn' }];
 
-// Rival companies (simulated)
 const RIVALS = [
  { name:'МонолитГрупп', icon:'🏛️', baseScore:180 },
  { name:'ГородСтрой', icon:'🌃', baseScore:130 },
@@ -382,15 +386,13 @@ let lastCashValue = null, isWorking = false, chatTimer = null;
 function getProject(){ return PROJECTS.find(p=>p.id===s.projectId) || PROJECTS[0]; }
 function getSeason(){ return SEASONS[Math.floor(new Date().getMonth()/3)]; }
 
-// === MARKET UPDATE ===
 function updateMarket(){
  const today = new Date().toDateString();
  if(s.lastMarketUpdate === today) return;
  s.lastMarketUpdate = today;
- // Hash-based prices per day
  const hash = today.split('').reduce((a,b)=>a+b.charCodeAt(0),0);
- s.matPrice = 5 + (hash % 11);        // 5..15
- s.fuelPrice = 12 + (hash % 15);      // 12..26
+ s.matPrice = 5 + (hash % 11);
+ s.fuelPrice = 12 + (hash % 15);
 }
 
 function updateEnv(){
@@ -399,6 +401,7 @@ function updateEnv(){
  currentWeather = WEATHERS[todayHash % 3];
  document.getElementById('envSeason').innerHTML = `${currentSeason.icon} ${currentSeason.name} (${Math.round((currentSeason.mult-1)*100)}%)`;
  document.getElementById('envWeather').innerHTML = `${currentWeather.icon} ${currentWeather.name} (${Math.round((currentWeather.mult-1)*100)}%)`;
+ 
  const scene = document.getElementById('constructionScene');
  scene.className = 'scene ' + currentSeason.class + ' ' + s.projectId;
 }
@@ -413,7 +416,6 @@ function toast(t){
  haptic('medium');
 }
 
-// === ECONOMY ===
 function econLog(title, amount, type){
  if(!amount) return;
  s.economyHistory.unshift({ title, amount, type, date: new Date().toLocaleTimeString('ru-RU').slice(0,5) });
@@ -430,7 +432,6 @@ function spend(amount, title){
  return true;
 }
 
-// === MINI-GAME ===
 let mgAnimFrame=null, mgPos=0, mgDir=1;
 function playMinigame(){
  return new Promise(resolve=>{
@@ -456,24 +457,15 @@ function playMinigame(){
  });
 }
 
-// === WORK ===
 async function doWork(){
  if(s.progress >= 100 || isWorking) return;
  isWorking = true;
  document.getElementById('workBtn').disabled = true;
  const mult = await playMinigame();
 
- // Materials check
- if(s.materials < 3){
-  toast('Нет материалов! Купи на рынке');
-  isWorking = false; render(); return;
- }
- if(s.fuel < 1){
-  toast('Нет топлива! Купи на рынке');
-  isWorking = false; render(); return;
- }
+ if(s.materials < 3){ toast('Нет материалов!'); isWorking=false; render(); return; }
+ if(s.fuel < 1){ toast('Нет топлива!'); isWorking=false; render(); return; }
 
- // Costs
  const laborCost = Math.round(s.workers * 5);
  const matCost = s.matPrice * 3;
  const fuelCost = s.fuelPrice * 1;
@@ -483,7 +475,6 @@ async function doWork(){
  s.materials -= 3;
  s.fuel -= 1;
 
- // Progress
  const p = getProject();
  const basePower = s.power + (s.crane?10:0);
  const envMult = currentWeather.mult * currentSeason.mult;
@@ -492,7 +483,6 @@ async function doWork(){
  s.progress = Math.min(100, s.progress + gain);
  s.workActions = (s.workActions||0) + 1;
 
- // Random incident
  if(Math.random() < p.risk && !s.insured){
   const loss = Math.round(p.cost * 0.05);
   s.cash = Math.max(0, s.cash - loss);
@@ -522,7 +512,6 @@ function spawnDust(){
  }
 }
 
-// === UPDATE SCENE ===
 function updateScene(){
  const p = getProject();
  const building = document.getElementById('sceneBuilding');
@@ -537,17 +526,23 @@ function updateScene(){
  const stageProgress = s.progress/100;
  const totalStages = p.stageCount;
  const done = s.stage;
+ 
+ // VISUAL HEIGHT LOGIC based on project
  let heightPercent = Math.round((done + stageProgress) / totalStages * 100);
- heightPercent = Math.min(95, Math.max(0, heightPercent));
- building.style.height = heightPercent + '%';
+ heightPercent = Math.min(100, Math.max(0, heightPercent));
+ 
+ // Adjust max visual height depending on the building type
+ if(p.id === 'cottage') building.style.height = Math.round(heightPercent * 0.4) + 'px';
+ else if(p.id === 'industrial') building.style.height = Math.round(heightPercent * 0.8) + 'px';
+ else if(p.id === 'skyscraper') building.style.height = Math.round(heightPercent * 1.3) + '%';
+ else building.style.height = Math.round(heightPercent * 0.9) + '%';
 
+ // Show roof only when almost done
  roof.style.opacity = (done >= totalStages-1) ? 1 : 0;
  label.textContent = `№${s.completed+1} · ${STAGES[s.stage]||'Сдан'} ${Math.floor(s.progress)}%`;
 }
 
-// === RENDER ===
 function render(){
- // Money
  document.getElementById('cash').textContent = fmt(s.cash)+' ₽';
  document.getElementById('rep').textContent = s.rep+' ★';
  document.getElementById('progress').style.width = s.progress+'%';
@@ -558,7 +553,6 @@ function render(){
  const p = getProject();
  document.getElementById('projectName').textContent = p.icon + ' ' + p.name;
 
- // Market
  document.getElementById('matPrice').textContent = s.matPrice+' ₽';
  document.getElementById('fuelPrice').textContent = s.fuelPrice+' ₽';
  document.getElementById('stockCount').textContent = s.materials;
@@ -569,17 +563,14 @@ function render(){
  document.getElementById('matCost100').textContent = fmt(s.matPrice*100);
  document.getElementById('fuelCost50').textContent = fmt(s.fuelPrice*50);
 
- // Credit
  const limit = 5000 + s.rep*2000;
  document.getElementById('creditLimit').textContent = fmt(limit);
  document.getElementById('creditRate').textContent = (15 - Math.min(10, Math.floor(s.rep/3)))+'%';
  document.getElementById('debtDisplay').textContent = fmt(s.debt)+' ₽';
 
- // Company stats
  document.getElementById('compLevel').textContent = s.completed<3?'Бригадир':s.completed<8?'Прораб':s.completed<15?'Инженер':'Магнат';
  document.getElementById('compDone').textContent = s.completed;
 
- // Finance
  document.getElementById('econCash').textContent = fmt(s.cash)+' ₽';
  document.getElementById('econDebt').textContent = fmt(s.debt)+' ₽';
  document.getElementById('econRevenue').textContent = fmt(s.totalRevenue)+' ₽';
@@ -587,7 +578,6 @@ function render(){
  document.getElementById('econExpenses').textContent = fmt(s.totalExpenses)+' ₽';
  document.getElementById('econProfit').textContent = fmt(s.totalRevenue - s.totalExpenses)+' ₽';
 
- // History
  const hb = document.getElementById('historyBox');
  if(!s.economyHistory.length){ hb.textContent = 'Пока операций нет'; }
  else{
@@ -599,7 +589,6 @@ function render(){
   }).join('');
  }
 
- // Buttons
  document.getElementById('workBtn').disabled = s.progress>=100 || isWorking;
  document.getElementById('startBtn').disabled = s.progress<100;
  document.getElementById('startBtn').textContent = s.stage >= p.stageCount-1 ? '🏁 Сдать объект' : 'Сдать этап';
@@ -625,14 +614,24 @@ function render(){
   const active = s.projectId === pr.id;
   const d = document.createElement('div');
   d.className = 'project-card' + (locked?' locked':'') + (active?' active':'');
-  const req = [];
-  if(s.rep < pr.reqRep) req.push(`★ ${pr.reqRep} репутации`);
-  if(s.workers < pr.reqWorkers) req.push(`👷 ${pr.reqWorkers} рабочих`);
+  
+  let reqHtml = '';
+  if(s.rep < pr.reqRep) reqHtml += `<div class="project-req">🔒 Нужно ★ ${pr.reqRep} репутации</div>`;
+  
+  // ВОТ ЗДЕСЬ МЫ ДОБАВИЛИ КНОПКУ НАЙМА ПРЯМО В КАРТОЧКУ
+  if(s.workers < pr.reqWorkers) {
+    reqHtml += `<div class="project-req" style="display:flex; justify-content:space-between; align-items:center;">
+      <span>🔒 Нужно 👷 ${pr.reqWorkers} раб. (у вас ${s.workers})</span>
+      <button class="danger" style="width:auto; margin:0; padding:4px 8px; font-size:10px;" onclick="event.stopPropagation(); buyUpgrade(UPGRADES[0])">+2 Рабочих</button>
+    </div>`;
+  }
+
   d.innerHTML = `
    <div class="project-head"><b>${pr.icon} ${pr.name}</b><span style="color:var(--gold);font-weight:800">${fmt(pr.revenue)} ₽</span></div>
    <div class="project-meta"><span>Бюджет: ${fmt(pr.cost)} ₽</span><span>${pr.floors} эт. · ${pr.stageCount} этапов</span></div>
-   ${locked?`<div class="project-req">🔒 Нужно: ${req.join(' · ')}</div>`:''}
+   ${reqHtml}
    <button class="secondary" style="margin-top:8px;font-size:12px" ${locked?'disabled':''}>${active?'✅ Выбрано':'Выбрать'}</button>`;
+  
   if(!locked && !active) d.querySelector('button').onclick = ()=>{
    s.projectId = pr.id; s.progress = 0; s.stage = 0; s.insured = false;
    render(); save(); toast('Проект: '+pr.name);
@@ -640,12 +639,9 @@ function render(){
   pList.append(d);
  });
 
- // Tenders
  renderTenders();
- // Rivals
  renderRivals();
 
- // Daily
  const today = new Date().toDateString();
  document.getElementById('dailyClaimBtn').disabled = (s.dailyClaimDate===today);
  document.getElementById('dailyClaimBtn').textContent = s.dailyClaimDate===today?'✅ Получено':'Забрать награду';
@@ -685,7 +681,6 @@ function checkAchievements(){
  });
 }
 
-// === TENDERS (simulated competition) ===
 function generateTenders(){
  const today = new Date().toDateString();
  const hourKey = new Date().getHours();
@@ -738,13 +733,11 @@ function attemptTender(idx){
  if(!t) return;
  if(Date.now() > t.expiresAt){ toast('Тендер истёк'); return; }
 
- // Win chance = based on rep, cash, workers
  const myStrength = s.rep*10 + s.workers*5 + Math.min(30, Math.floor(s.cash/1000));
  const rivalStrength = (20 + Math.random()*60) + t.competitors*10;
  const chance = myStrength / (myStrength + rivalStrength);
 
  if(Math.random() < chance){
-  // Win
   s.cash += t.reward;
   s.rep += 1;
   econLog('Победа в тендере: '+t.name, t.reward, 'income');
@@ -753,7 +746,6 @@ function attemptTender(idx){
   showModal(`<div class="modal-icon">🏆</div><h2>Победа!</h2>
    <div class="modal-text">Ты выиграл тендер «${t.name}»<br>+${fmt(t.reward)} ₽ · +1 репутация</div>`, 'Отлично');
  } else {
-  // Lose
   s.tenderList.splice(idx, 1);
   save(); render();
   showModal(`<div class="modal-icon">😔</div><h2>Проигрыш</h2>
@@ -779,7 +771,6 @@ function renderRivals(){
   </div>`).join('');
 }
 
-// === BUY UPGRADES ===
 function buyUpgrade(u){
  if(s[u.id]) return;
  if(!spend(u.cost, 'Улучшение: '+u.name)) return;
@@ -790,7 +781,6 @@ function buyUpgrade(u){
  toast('Куплено: '+u.name);
 }
 
-// === TABS ===
 document.querySelectorAll('.tabs button').forEach(btn=>{
  btn.onclick = ()=>{
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
@@ -804,7 +794,6 @@ document.querySelectorAll('.tabs button').forEach(btn=>{
  };
 });
 
-// === MODAL ===
 function showModal(html, btnText='Ок', action=null){
  document.getElementById('modalBody').innerHTML = html;
  document.getElementById('modalBtn').textContent = btnText;
@@ -828,7 +817,6 @@ function showAchievements(){
  showModal(html, 'Закрыть');
 }
 
-// === WHEEL ===
 document.getElementById('spinBtn').onclick = ()=>{
  const today = new Date().toDateString();
  if(s.lastWheelSpin===today) return;
@@ -850,7 +838,6 @@ document.getElementById('spinBtn').onclick = ()=>{
  }, 4200);
 };
 
-// === DAILY ===
 document.getElementById('dailyClaimBtn').onclick = ()=>{
  const today = new Date().toDateString();
  if(s.dailyClaimDate===today) return;
@@ -862,7 +849,6 @@ document.getElementById('dailyClaimBtn').onclick = ()=>{
  render(); save();
 };
 
-// === WORK & STAGE ===
 document.getElementById('workBtn').onclick = doWork;
 document.getElementById('startBtn').onclick = ()=>{
  if(s.progress<100) return;
@@ -875,7 +861,6 @@ document.getElementById('startBtn').onclick = ()=>{
  s.insured = false;
 
  if(s.stage >= p.stageCount){
-  // Finalize project
   const tax = Math.round(p.revenue * 0.15);
   s.cash = Math.max(0, s.cash - tax);
   econLog('Налог 15%', tax, 'tax');
@@ -898,7 +883,6 @@ document.getElementById('startBtn').onclick = ()=>{
  render(); save();
 };
 
-// === MARKET ===
 document.getElementById('buyMat100').onclick = ()=>{
  const cost = s.matPrice * 100;
  if(!spend(cost, 'Покупка 100 материалов')) return;
@@ -914,7 +898,6 @@ document.getElementById('buyFuel50').onclick = ()=>{
  render(); save();
 };
 
-// === LOANS ===
 function takeLoan(principal){
  const rate = (15 - Math.min(10, Math.floor(s.rep/3))) / 100;
  const total = principal + Math.round(principal * rate);
@@ -938,7 +921,6 @@ document.getElementById('payAllDebt').onclick = ()=>{
  render(); save();
 };
 
-// === INSURANCE ===
 document.getElementById('insureBtn').onclick = ()=>{
  if(s.insured) return;
  const p = getProject();
@@ -949,7 +931,6 @@ document.getElementById('insureBtn').onclick = ()=>{
  render(); save();
 };
 
-// === CHAT ===
 document.getElementById('openChatBtn').onclick = ()=>{
  const sec = document.getElementById('chatSection');
  const isHidden = sec.style.display === 'none';
@@ -994,10 +975,8 @@ document.getElementById('notifyToggleBtn').onclick = async ()=>{
  } catch(e){ toast('Ошибка'); }
 };
 
-// === REFRESH RIVALS ===
 document.getElementById('refreshRivals').onclick = ()=>{ renderRivals(); toast('Рейтинг обновлён'); };
 
-// === INIT ===
 let cloudEnabled = false;
 async function initCloud(){
  if(!initData){ document.getElementById('cloudStatus').textContent = 'Нет Telegram'; return; }

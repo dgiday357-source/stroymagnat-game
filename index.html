@@ -816,6 +816,352 @@ document.getElementById('refreshLeaderboard').onclick=loadLeaderboard;
 
 // ===== КОНЕЦ ОНЛАЙН-РЕЙТИНГА =====
 
+
+// ===== ГЛОБАЛЬНЫЙ ЧАТ =====
+
+const chatStyle = document.createElement('style');
+
+chatStyle.textContent = `
+.tabs{
+ grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+}
+.tabs button{
+ padding:10px 4px;
+ font-size:12px;
+}
+.chat-messages{
+ background:#111e2b;
+ border:1px solid #304357;
+ border-radius:12px;
+ padding:10px;
+ height:350px;
+ overflow-y:auto;
+ margin:12px 0;
+}
+.chat-message{
+ background:#243548;
+ border:1px solid #3b5064;
+ border-radius:10px;
+ padding:10px;
+ margin-bottom:9px;
+}
+.chat-message:last-child{margin-bottom:0}
+.chat-message-top{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ align-items:center;
+ flex-wrap:wrap;
+}
+.chat-message-name{
+ color:var(--gold);
+ font-weight:900;
+ font-size:12px;
+}
+.chat-message-time{
+ color:var(--muted);
+ font-size:10px;
+}
+.chat-message-company{
+ color:var(--muted);
+ font-size:10px;
+ margin-top:3px;
+}
+.chat-message-text{
+ font-size:13px;
+ line-height:1.45;
+ margin-top:7px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.chat-input{
+ display:block;
+ width:100%;
+ min-height:75px;
+ resize:vertical;
+ border-radius:12px;
+ border:1px solid #40566c;
+ background:#111e2b;
+ color:var(--text);
+ padding:12px;
+ font:14px system-ui,sans-serif;
+ outline:none;
+}
+.chat-input:focus{border-color:var(--gold)}
+.chat-counter{
+ color:var(--muted);
+ text-align:right;
+ font-size:10px;
+ margin-top:5px;
+}
+.chat-empty{
+ color:var(--muted);
+ text-align:center;
+ padding:35px 10px;
+ font-size:13px;
+}
+`;
+
+document.head.append(chatStyle);
+
+// Создаём вкладку
+const chatTab = document.createElement('button');
+chatTab.dataset.tab = 'chat';
+chatTab.textContent = '💬 Чат';
+
+tabsElement.append(chatTab);
+
+// Создаём экран чата
+const chatSection = document.createElement('section');
+
+chatSection.className = 'card';
+chatSection.id = 'chat';
+chatSection.hidden = true;
+
+chatSection.innerHTML = `
+ <div class="cardhead">
+  <h2>💬 Глобальный чат</h2>
+  <span class="muted">Онлайн</span>
+ </div>
+
+ <p class="muted">
+  Общайся с другими игроками, обсуждай строительство,
+  делись успехами и соревнуйся с другими компаниями.
+ </p>
+
+ <div class="cardhead">
+  <span class="muted" id="chatStatus">Подключение к чату...</span>
+  <span class="muted">50 последних сообщений</span>
+ </div>
+
+ <div class="chat-messages" id="chatMessages">
+  <div class="chat-empty">Загружаем сообщения...</div>
+ </div>
+
+ <textarea
+  class="chat-input"
+  id="chatInput"
+  maxlength="300"
+  placeholder="Напиши сообщение..."
+ ></textarea>
+
+ <div class="chat-counter" id="chatCounter">
+  0 / 300
+ </div>
+
+ <button id="sendChatBtn">
+  📩 Отправить сообщение
+ </button>
+
+ <button class="secondary" id="refreshChatBtn">
+  🔄 Обновить сообщения
+ </button>
+
+ <p class="notice">
+  Не отправляй личные данные и не используй чат для спама.
+ </p>
+`;
+
+leaderboardSection.after(chatSection);
+
+// Состояние чата
+let chatPollTimer = null;
+let chatLoading = false;
+let chatSending = false;
+
+// Форматирование времени
+function formatChatTime(value){
+ if(!value)return '';
+
+ const date = new Date(value.replace(' ', 'T') + 'Z');
+
+ if(Number.isNaN(date.getTime()))return '';
+
+ return date.toLocaleTimeString('ru-RU',{
+  hour:'2-digit',
+  minute:'2-digit'
+ });
+}
+
+// Получение сообщений
+async function loadChat(){
+ if(!initData){
+  document.getElementById('chatStatus').textContent =
+   'Открой игру через Telegram.';
+  return;
+ }
+
+ if(chatLoading)return;
+
+ chatLoading=true;
+
+ const status=document.getElementById('chatStatus');
+ const list=document.getElementById('chatMessages');
+
+ const wasNearBottom =
+  list.scrollHeight-list.scrollTop-list.clientHeight<80;
+
+ try{
+  const result=await cloudRequest('/api/chat/list');
+
+  const messages=Array.isArray(result.messages)
+   ?result.messages
+   :[];
+
+  list.replaceChildren();
+
+  if(messages.length===0){
+   const empty=document.createElement('div');
+   empty.className='chat-empty';
+   empty.textContent='Пока сообщений нет. Начни общение первым!';
+   list.append(empty);
+  }else{
+   messages.forEach(item=>{
+    const card=document.createElement('div');
+    card.className='chat-message';
+
+    const top=document.createElement('div');
+    top.className='chat-message-top';
+
+    const name=document.createElement('span');
+    name.className='chat-message-name';
+    name.textContent=item.name||'Игрок';
+
+    const time=document.createElement('span');
+    time.className='chat-message-time';
+    time.textContent=formatChatTime(item.createdAt);
+
+    top.append(name,time);
+
+    const company=document.createElement('div');
+    company.className='chat-message-company';
+    company.textContent='🏢 '+(item.company||'Новая компания');
+
+    const message=document.createElement('div');
+    message.className='chat-message-text';
+    message.textContent=item.message||'';
+
+    card.append(top,company,message);
+    list.append(card);
+   });
+  }
+
+  status.textContent='🟢 Чат подключён · '+messages.length+' сообщений';
+
+  if(wasNearBottom){
+   list.scrollTop=list.scrollHeight;
+  }
+
+ }catch(error){
+  status.textContent='⚠️ Не удалось загрузить чат';
+  console.error('Chat load error:',error);
+ }finally{
+  chatLoading=false;
+ }
+}
+
+// Отправка сообщения
+async function sendChatMessage(){
+ if(chatSending)return;
+
+ const input=document.getElementById('chatInput');
+ const button=document.getElementById('sendChatBtn');
+ const message=input.value.trim();
+
+ if(!message){
+  toast('Напиши сообщение');
+  return;
+ }
+
+ if(!initData){
+  toast('Открой игру через Telegram');
+  return;
+ }
+
+ if(message.length>300){
+  toast('Максимум 300 символов');
+  return;
+ }
+
+ chatSending=true;
+ button.disabled=true;
+ button.textContent='Отправляем...';
+
+ try{
+  await cloudRequest('/api/chat/send',{
+   message
+  });
+
+  input.value='';
+  document.getElementById('chatCounter').textContent='0 / 300';
+
+  toast('Сообщение отправлено!');
+  await loadChat();
+
+ }catch(error){
+  toast(error.message||'Не удалось отправить сообщение');
+  console.error('Chat send error:',error);
+ }finally{
+  chatSending=false;
+  button.disabled=false;
+  button.textContent='📩 Отправить сообщение';
+ }
+}
+
+// Счётчик символов
+const chatInput=document.getElementById('chatInput');
+
+chatInput.addEventListener('input',()=>{
+ document.getElementById('chatCounter').textContent =
+  chatInput.value.length+' / 300';
+});
+
+// Enter отправляет сообщение, Shift + Enter переносит строку
+chatInput.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!event.shiftKey){
+  event.preventDefault();
+  sendChatMessage();
+ }
+});
+
+document.getElementById('sendChatBtn').onclick=sendChatMessage;
+document.getElementById('refreshChatBtn').onclick=loadChat;
+
+// Переключение всех шести вкладок
+switchGameTab = function(tab){
+ document.querySelectorAll('[data-tab]').forEach(button=>{
+  button.classList.toggle('active',button.dataset.tab===tab);
+ });
+
+ ['company','upgrades','contracts','leaderboard','shop','chat'].forEach(id=>{
+  const section=document.getElementById(id);
+  if(section)section.hidden=id!==tab;
+ });
+
+ if(chatPollTimer){
+  clearInterval(chatPollTimer);
+  chatPollTimer=null;
+ }
+
+ if(tab==='leaderboard'){
+  loadLeaderboard();
+ }
+
+ if(tab==='chat'){
+  loadChat();
+  chatPollTimer=setInterval(loadChat,5000);
+ }
+};
+
+// Назначаем обработчики вкладок
+document.querySelectorAll('[data-tab]').forEach(button=>{
+ button.onclick=()=>switchGameTab(button.dataset.tab);
+});
+
+// Запускаем облачное сохранение
 initCloudSave();
+
+// ===== КОНЕЦ ГЛОБАЛЬНОГО ЧАТА =====
+
 </script>
 </body></html>

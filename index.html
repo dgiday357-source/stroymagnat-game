@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#172333">
 <title>СТРОЙМАГНАТ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#101923;--panel:#1b2938;--panel2:#243548;--gold:#ffbf47;--green:#57d69a;--muted:#a9bacb;--text:#f4f7fb}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101923,#152536);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -33,7 +34,7 @@
 button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:14px;cursor:pointer;color:#172333;background:var(--gold);width:100%;margin-top:8px}
 button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel2);color:var(--text);border:1px solid #40566c}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.upgrade{background:var(--panel2);border:1px solid #3b5064;padding:11px;border-radius:12px}.upgrade b{display:block;font-size:13px;margin:5px 0}.upgrade small{color:var(--muted);font-size:11px}.upgrade button{font-size:12px;padding:9px 6px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.tabs button{margin:0;background:#243548;color:#dce7f1}.tabs button.active{background:var(--gold);color:#172333}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .notice{font-size:11px;color:var(--muted);line-height:1.45;text-align:center;padding:8px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#eff8f2;color:#14251e;padding:11px 16px;border-radius:12px;font-weight:700;box-shadow:0 5px 25px #0006;display:none;max-width:90%;text-align:center}
 
@@ -187,13 +188,25 @@ button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel
   <div class="upgrade"><b>Стартовый набор</b><small>Игровая валюта и ускорение строительства</small><button disabled>⭐ 25 Stars · скоро</button></div>
   <div class="upgrade" style="margin-top:9px"><b>Набор застройщика</b><small>Большой запас игровой валюты и техника</small><button disabled>⭐ 75 Stars · скоро</button></div>
  </section>
- <div class="notice">Версия 0.6.1 · игровая экономика: выплаты за этапы, расходы на переход к следующему этапу, аренда или покупка техники. Прогресс хранится в браузере на этом устройстве. Покупки за Stars пока не активны.</div>
+ <div class="notice">
+Версия 0.6.1 · игровая экономика.
+<span id="cloudStatus">Загрузка сохранения...</span>
+Покупки за Stars пока не активны.
+</div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
 const defaults={cash:2500,rep:0,progress:0,stage:0,workers:3,power:10,crew:false,mixer:false,crane:false,foreman:false,rentedCrane:false,completed:0,quality:100,safety:100,floors:0,siteEvent:0,contractsDone:0,contractsTaken:[],projectType:'residential'};
 let s={...defaults};
 try{const saved=JSON.parse(localStorage.getItem('stroymagnat_save')||'null');if(saved)s={...s,...saved}}catch(e){}
+if(!Array.isArray(s.contractsTaken)){
+ s.contractsTaken=[];
+}
+
+if(!projectTypes[s.projectType]){
+ s.projectType='residential';
+}
+
 const stages=['Фундамент','Монолитный каркас','Кладка стен','Кровля и фасад','Сдача объекта'];
 const costs=[0,700,1100,1500,2000];
 const names=['Жилой дом «Старт»','Жилой комплекс «Горизонт»','Бизнес-центр «Вектор»','Жилой квартал «Северный»'];
@@ -204,7 +217,141 @@ const projectTypes={
 };
 function project(){return projectTypes[s.projectType]||projectTypes.residential;}
 const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
-function save(){localStorage.setItem('stroymagnat_save',JSON.stringify(s))}
+const API_URL = 'https://stroymagnat-server.zemskov-200523.workers.dev';
+
+const tg = window.Telegram?.WebApp;
+const initData = tg?.initData || '';
+
+let cloudReady = false;
+let cloudEnabled = false;
+let cloudTimer = null;
+let cloudSaving = false;
+let cloudSaveAgain = false;
+
+function cloudStatus(text){
+ const el=document.getElementById('cloudStatus');
+ if(el)el.textContent=text;
+}
+
+async function cloudRequest(path,data={}){
+ const response=await fetch(API_URL+path,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+   initData,
+   ...data
+  })
+ });
+
+ const result=await response.json();
+
+ if(!response.ok||!result.ok){
+  throw new Error(result.error||'Ошибка сервера');
+ }
+
+ return result;
+}
+
+function scheduleCloudSave(){
+ clearTimeout(cloudTimer);
+ cloudTimer=setTimeout(pushCloudSave,700);
+}
+
+async function pushCloudSave(){
+ if(!cloudEnabled||!cloudReady)return;
+
+ if(cloudSaving){
+  cloudSaveAgain=true;
+  return;
+ }
+
+ cloudSaving=true;
+
+ try{
+  await cloudRequest('/api/save',{
+   saveData:s
+  });
+
+  cloudStatus('☁️ Прогресс сохранён в облаке.');
+ }catch(error){
+  cloudStatus('⚠️ Ошибка облачного сохранения. Локальный прогресс сохранён.');
+ }finally{
+  cloudSaving=false;
+
+  if(cloudSaveAgain){
+   cloudSaveAgain=false;
+   scheduleCloudSave();
+  }
+ }
+}
+
+function save(){
+ localStorage.setItem('stroymagnat_save',JSON.stringify(s));
+
+ if(cloudEnabled&&cloudReady){
+  scheduleCloudSave();
+ }
+}
+
+async function initCloudSave(){
+
+ if(tg){
+  tg.ready();
+  tg.expand();
+ }
+
+ if(!initData){
+  cloudStatus('Локальное сохранение. Открой игру через Telegram.');
+  render();
+  return;
+ }
+
+ cloudStatus('☁️ Проверяем облачное сохранение...');
+
+ try{
+  const result=await cloudRequest('/api/load');
+
+  if(result.save&&typeof result.save==='object'){
+
+   s={...defaults,...result.save};
+
+   if(!Array.isArray(s.contractsTaken)){
+    s.contractsTaken=[];
+   }
+
+   localStorage.setItem(
+    'stroymagnat_save',
+    JSON.stringify(s)
+   );
+
+   cloudStatus('☁️ Облачный прогресс загружен.');
+  }else{
+   cloudStatus('☁️ Переносим старый прогресс в облако...');
+
+   const local=JSON.parse(
+    localStorage.getItem('stroymagnat_save')||'null'
+   );
+
+   if(local&&typeof local==='object'){
+    s={...defaults,...local};
+   }
+  }
+
+  cloudEnabled=true;
+  cloudReady=true;
+
+  render();
+
+ }catch(error){
+
+  cloudEnabled=false;
+  cloudReady=false;
+
+  cloudStatus('⚠️ Сервер недоступен. Играем с локальным сохранением.');
+
+  render();
+ }
+}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',1900)}
 
 const visualPhases=[
@@ -280,7 +427,6 @@ function render(){
 document.getElementById('workBtn').onclick=()=>{
  if(s.progress>=100)return;
  s.progress=Math.min(100,s.progress+s.power+(s.rentedCrane?10:0));
- if(s.stage===1 && s.progress>=Math.floor((s.floors+1)*100/12) && s.floors<12){s.floors++;toast('Возведён '+s.floors+' этаж!');}
  // Small operational incidents make every session a little different.
  if(Math.random()<0.12){
    s.siteEvent++;
@@ -361,6 +507,6 @@ document.querySelectorAll('.projectChoice').forEach(el=>el.onclick=()=>{
  s.projectType=el.dataset.project;s.floors=0;
  toast('Выбран объект: '+project().name);render();
 });
-render();
+initCloudSave();
 </script>
 </body></html>

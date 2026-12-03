@@ -275,11 +275,18 @@ async function cloudRequest(path,data={}){
   })
  });
 
- const result=await response.json();
+const raw=await response.text();
+let result;
 
- if(!response.ok||!result.ok){
-  throw new Error(result.error||'Ошибка сервера');
- }
+try{
+  result=JSON.parse(raw);
+}catch(error){
+  throw new Error('Сервер вернул некорректный ответ: '+raw.slice(0,120));
+}
+
+if(!response.ok||!result.ok){
+  throw new Error(result.error||('Ошибка сервера HTTP '+response.status));
+}
 
  return result;
 }
@@ -1197,7 +1204,8 @@ if(!Number.isFinite(Number(s.debt)))s.debt=0;
 if(!Number.isFinite(Number(s.creditScore)))s.creditScore=100;
 
 s.debt=Math.max(0,Number(s.debt)||0);
-s.creditScore=Math.max(0,Math.min(100,Number(s.creditScore)||100));
+const savedCreditScore=Number(s.creditScore);
+s.creditScore=Number.isFinite(savedCreditScore)?Math.max(0,Math.min(100,savedCreditScore)):100;
 
 // Форматирование денег
 function econMoney(value){
@@ -1571,8 +1579,8 @@ function renderEconomy(){
     left.textContent=item.title;
 
     const right=document.createElement('b');
-    right.textContent=(item.type==='income'?'+':'-')+econMoney(item.amount);
-    right.className=item.type==='income'?'econ-positive':'econ-negative';
+right.textContent=(item.type==='income'?'+':item.type==='adjustment'?'':'-')+econMoney(item.amount);
+right.className=item.type==='income'?'econ-positive':item.type==='adjustment'?'econ-neutral':'econ-negative';
 
     row.append(left,right);
     history.append(row);
@@ -1649,8 +1657,11 @@ function econTakeLoan(principal){
  principal=Math.round(principal);
 
  const limit=5000+s.rep*1000;
+const interestRate=s.financeDepartment?0.04:0.08;
+const interest=Math.round(principal*interestRate);
+const total=principal+interest;
 
- if(s.debt>=limit){
+if(s.debt+total>limit){
   toast('Банк не одобряет новый кредит: превышен лимит.');
   return;
  }
@@ -1660,15 +1671,11 @@ function econTakeLoan(principal){
   return;
  }
 
- const interestRate=s.financeDepartment?0.04:0.08;
- const interest=Math.round(principal*interestRate);
- const total=principal+interest;
-
  s.cash+=principal;
  s.debt+=total;
  s.creditCount++;
 
- econLog('Получен кредит',principal,'income');
+econLog('Получен кредит',principal,'adjustment');
  econLog('Комиссия и проценты банка',interest,'interest');
 
  toast('Кредит получен: '+econMoney(principal));
@@ -1689,7 +1696,7 @@ function econRepay(amount){
  s.debt-=amount;
  s.creditScore=Math.min(100,s.creditScore+1);
 
- econLog('Погашение кредита',amount,'expense');
+econLog('Погашение кредита',amount,'adjustment');
 
  if(s.debt===0){
   s.creditScore=Math.min(100,s.creditScore+5);
@@ -1754,7 +1761,7 @@ document.getElementById('econRestructure').onclick=()=>{
  s.missedPayments=0;
  s.restructuringUsed=true;
 
- econLog('Списание части долга при реструктуризации',forgiven,'income');
+econLog('Списание части долга при реструктуризации',forgiven,'adjustment');
 
  toast('Долг уменьшен на 25%. Репутация снижена.');
  render();
@@ -1786,7 +1793,7 @@ document.getElementById('econBankruptcy').onclick=()=>{
  s.bankruptcyCount++;
  s.restructuringUsed=false;
 
- econLog('Банкротство и перезапуск компании',1000,'income');
+econLog('Банкротство и перезапуск компании',1000,'adjustment');
 
  toast('Компания прошла процедуру банкротства. Начинаем восстановление.');
  render();

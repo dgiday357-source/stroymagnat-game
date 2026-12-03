@@ -4,47 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0a0f16">
-<title>СТРОЙМАГНАТ 1.0</title>
+<title>СТРОЙМАГНАТ 1.2</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{
- --bg:#0a0f16; --bg2:#0f1822; --glass:rgba(30,45,60,.55); --glass2:rgba(40,60,80,.7);
- --border:rgba(120,160,200,.15); --border2:rgba(120,160,200,.28);
- --gold:#ffc247; --gold2:#ff9a3c; --green:#4ade80; --red:#f87171; --blue:#60a5fa;
- --muted:#8ba0b8; --text:#eaf2fc;
-}
+:root{--bg:#0a0f16;--bg2:#0f1822;--glass:rgba(30,45,60,.55);--glass2:rgba(40,60,80,.7);--border:rgba(120,160,200,.15);--border2:rgba(120,160,200,.28);--gold:#ffc247;--gold2:#ff9a3c;--green:#4ade80;--red:#f87171;--muted:#8ba0b8;--text:#eaf2fc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
- margin:0;background:radial-gradient(circle at 20% 0%, rgba(96,165,250,.08), transparent 50%),radial-gradient(circle at 80% 100%, rgba(255,194,71,.06), transparent 50%),linear-gradient(180deg,var(--bg),var(--bg2));
- background-attachment:fixed;color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif;
- min-height:100vh;padding-bottom:96px;overflow-x:hidden;
-}
+body{margin:0;background:radial-gradient(circle at 20% 0%, rgba(96,165,250,.08), transparent 50%),radial-gradient(circle at 80% 100%, rgba(255,194,71,.06), transparent 50%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:96px;overflow-x:hidden}
 .app{max-width:520px;margin:0 auto;padding:16px}
-
-/* HEADER */
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .logo{font-weight:900;letter-spacing:1px;font-size:18px;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .level{font-size:11px;color:var(--gold);background:rgba(255,194,71,.12);border:1px solid rgba(255,194,71,.3);padding:5px 10px;border-radius:100px;font-weight:700;cursor:pointer}
-
-/* CARDS & UI */
 .card{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .card h2,.card h3{font-size:16px;margin:0;font-weight:800}
 .muted{color:var(--muted);font-size:12px;line-height:1.5}
-
-/* MONEY */
 .moneybar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .stat{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:18px;padding:14px;position:relative}
 .stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:700}
 .stat b{font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .cash-bump{animation:cashBump .45s ease}
 @keyframes cashBump{0%{transform:scale(1)}40%{transform:scale(1.12);filter:brightness(1.4)}100%{transform:scale(1)}}
-
-/* ENV BAR */
 .env-bar{display:flex;justify-content:space-between;background:rgba(0,0,0,.2);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:12px;font-weight:700}
 .env-item{display:flex;align-items:center;gap:6px}
-
-/* SCENE */
 .scene{border-radius:20px;height:180px;position:relative;overflow:hidden;margin-bottom:14px;border:1px solid var(--border);transition:background 2s ease}
 .scene.winter{background:linear-gradient(180deg,#b3c6d6 0%,#e0eaf3 50%,#8ca1b5 100%)}
 .scene.spring{background:linear-gradient(180deg,#87ceeb 0%,#a8d8ea 40%,#7ec850 100%)}
@@ -61,12 +42,8 @@ body{
 .npc{position:absolute;bottom:35px;font-size:20px;z-index:10}
 .npc-1{left:10%}.npc-2{left:80%;bottom:25px;animation:walk 4s infinite alternate}
 @keyframes walk{0%{transform:scaleX(1)}49%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
-
-/* PROGRESS */
 .progress{height:12px;background:rgba(0,0,0,.4);border-radius:100px;overflow:hidden;margin:14px 0 10px;border:1px solid rgba(255,255,255,.05)}
 .fill{height:100%;width:0;background:linear-gradient(90deg,#4ade80,#22c55e);border-radius:100px;transition:width .4s cubic-bezier(.4,0,.2,1);box-shadow:0 0 12px rgba(74,222,128,.5)}
-
-/* BUTTONS */
 button{border:0;border-radius:14px;padding:14px;font-weight:800;font-size:14px;cursor:pointer;color:#1a1206;background:linear-gradient(135deg,var(--gold),var(--gold2));width:100%;margin-top:8px;box-shadow:0 4px 14px rgba(255,194,71,.25);transition:transform .1s ease}
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
@@ -76,15 +53,11 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .upgrade b{display:block;font-size:13px;margin:6px 0 4px}
 .upgrade small{color:var(--muted);font-size:11px;line-height:1.4}
 .upgrade button{font-size:12px;padding:10px}
-
-/* BOTTOM NAV */
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:100;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(10,15,22,.9);backdrop-filter:blur(24px);border-top:1px solid var(--border);padding:8px 4px calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
 .tabs button{background:transparent;border:0;box-shadow:none;color:var(--muted);font-size:10px;font-weight:700;padding:8px 4px;margin:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
 .tabs button.active{color:var(--gold);background:rgba(255,194,71,.08)}
 .tabs button span:first-child{font-size:20px;transition:transform .2s}
 .tabs button.active span:first-child{transform:translateY(-2px) scale(1.1)}
-
-/* MODALS & TOAST */
 .modal-overlay{position:fixed;inset:0;background:rgba(5,10,18,.85);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s}
 .modal-overlay.show{opacity:1;pointer-events:auto}
 .modal{background:linear-gradient(180deg,rgba(30,45,60,.98),rgba(20,32,44,.98));border:1px solid var(--border2);border-radius:24px;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;transform:translateY(20px);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
@@ -94,25 +67,18 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .modal-text{text-align:center;color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:14px}
 .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(20px);background:linear-gradient(135deg,#4ade80,#22c55e);color:#0a2416;padding:12px 20px;border-radius:14px;font-weight:800;font-size:13px;box-shadow:0 12px 40px rgba(74,222,128,.4);display:none;z-index:999;opacity:0;transition:all .3s}
 .toast.show{display:block;opacity:1;transform:translateX(-50%) translateY(0)}
-
-/* MINI-GAME */
 #minigameOverlay{background:rgba(5,10,18,.95);z-index:2000}
 .mg-track{height:30px;background:#1a2736;border-radius:100px;position:relative;overflow:hidden;margin:20px 0;border:2px solid var(--border2)}
 .mg-target{position:absolute;top:0;bottom:0;left:45%;width:10%;background:rgba(74,222,128,.4);border-left:1px solid var(--green);border-right:1px solid var(--green)}
 .mg-line{position:absolute;top:-5px;bottom:-5px;width:4px;background:#fff;box-shadow:0 0 10px #fff;left:0%;border-radius:2px}
-
-/* WHEEL */
 .wheel-container{position:relative;width:200px;height:200px;margin:20px auto}
 .wheel{width:100%;height:100%;border-radius:50%;background:conic-gradient(#ffc247 0 45deg, #243548 45deg 90deg, #ffc247 90deg 135deg, #243548 135deg 180deg, #ffc247 180deg 225deg, #243548 225deg 270deg, #ffc247 270deg 315deg, #243548 315deg 360deg);border:4px solid var(--gold);transition:transform 4s cubic-bezier(.17,.67,.1,1);transform:rotate(0deg)}
 .wheel-arrow{position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid var(--red);z-index:10}
-
-/* ACHIEVEMENTS & CHAT */
 .ach-item{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid var(--border);opacity:.5}
 .ach-item.done{opacity:1}
 .ach-icon{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--glass2);border-radius:10px}
 .ach-text b{display:block;font-size:14px;margin-bottom:2px}
 .ach-text small{color:var(--muted);font-size:11px}
-
 #chatMessages{height:250px;overflow-y:auto;background:rgba(0,0,0,.3);border-radius:12px;padding:10px;margin-bottom:10px}
 .chat-msg{background:var(--glass2);border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px}
 .chat-msg b{color:var(--gold);font-size:11px;display:block;margin-bottom:2px}
@@ -185,7 +151,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   </div>
  </section>
 
- <!-- Чат (скрыт по умолчанию) -->
  <section class="card" id="chatSection" style="display:none;">
   <div class="cardhead"><h2>💬 Глобальный чат</h2><span class="muted" id="chatStatus">Загрузка...</span></div>
   <div id="chatMessages"></div>
@@ -232,11 +197,10 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  </section>
 
  <div class="notice" style="text-align:center;font-size:11px;color:var(--muted);padding:12px">
-  Версия 1.1 · <span id="cloudStatus">Загрузка...</span>
+  Версия 1.2 · <span id="cloudStatus">Загрузка...</span>
  </div>
 </div>
 
-<!-- MODALS -->
 <div class="modal-overlay" id="modalOverlay">
  <div class="modal">
   <div id="modalBody"></div>
@@ -245,7 +209,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 </div>
 <div class="toast" id="toast"></div>
 
-<!-- Скрытый экран мини-игры -->
 <div class="modal-overlay" id="minigameOverlay">
  <div class="modal" style="text-align:center">
   <h2>Нажми в зеленой зоне!</h2>
@@ -263,7 +226,6 @@ const tg = window.Telegram?.WebApp;
 const initData = tg?.initData || '';
 const fmt = n => Math.floor(n).toLocaleString('ru-RU');
 
-// === ДЕФОЛТЫ ===
 const defaults = {
  companyName:'Моя компания', cash:2500, rep:0, progress:0, stage:0,
  workers:3, power:10, crew:false, mixer:false, crane:false, foreman:false,
@@ -275,7 +237,6 @@ let s = { ...defaults, ...JSON.parse(localStorage.getItem('stroymagnat_save')||'
 s.achievements = Array.isArray(s.achievements) ? s.achievements : [];
 s.techOwned = Array.isArray(s.techOwned) ? s.techOwned : [];
 
-// === ДАННЫЕ ===
 const MAP_LOCATIONS = [
  { id:'residential', name:'Жилой дом', icon:'🏙️', cost:8000, revenue:12000, floors:12 },
  { id:'office', name:'Бизнес-центр', icon:'🏢', cost:14500, revenue:22500, floors:18 },
@@ -311,13 +272,11 @@ let lastCashValue = null;
 let isWorking = false;
 let chatTimer = null;
 
-// === СИСТЕМА ===
 function getSeason(){ return SEASONS[Math.floor(new Date().getMonth()/3)]; }
 function updateEnv(){
  currentSeason = getSeason();
  const todayHash = new Date().toDateString().split('').reduce((a,b)=>a+b.charCodeAt(0),0);
  currentWeather = WEATHERS[todayHash % 3];
- 
  document.getElementById('envSeason').innerHTML = `${currentSeason.icon} ${currentSeason.name} (${Math.round((currentSeason.mult-1)*100)}%)`;
  document.getElementById('envWeather').innerHTML = `${currentWeather.icon} ${currentWeather.name} (${Math.round((currentWeather.mult-1)*100)}%)`;
  document.getElementById('sceneWeatherIcon').textContent = currentWeather.icon;
@@ -334,7 +293,6 @@ function toast(t){
  haptic('medium');
 }
 
-// === MINI-GAME ===
 let mgAnimFrame = null, mgPos = 0, mgDir = 1;
 function playMinigame(){
  return new Promise(resolve => {
@@ -342,7 +300,6 @@ function playMinigame(){
   const line = document.getElementById('mgLine');
   overlay.classList.add('show');
   mgPos = 0; mgDir = 1;
-  
   function loop(){
    mgPos += mgDir * 2.5;
    if(mgPos >= 100){ mgPos = 100; mgDir = -1; }
@@ -351,7 +308,6 @@ function playMinigame(){
    mgAnimFrame = requestAnimationFrame(loop);
   }
   loop();
-  
   document.getElementById('mgStopBtn').onclick = ()=>{
    cancelAnimationFrame(mgAnimFrame);
    overlay.classList.remove('show');
@@ -364,14 +320,11 @@ function playMinigame(){
  });
 }
 
-// === РАБОТА ===
 async function doWork(){
  if(s.progress >= 100 || isWorking) return;
  isWorking = true;
  document.getElementById('workBtn').disabled = true;
- 
  const mult = await playMinigame();
- 
  const basePower = s.power + (s.crane ? 10 : 0);
  let envMult = currentWeather.mult * currentSeason.mult;
  let techBonus = 1;
@@ -379,23 +332,17 @@ async function doWork(){
   const t = TECH_CARDS.find(c => c.id === id);
   if(t) techBonus += t.bonus;
  });
- 
  let gain = Math.round(basePower * envMult * techBonus * mult);
  gain = Math.max(1, gain);
- 
  let cost = 10 + s.workers * 2;
  if(s.materials > 0){ s.materials -= 5; cost = Math.round(cost * 0.5); }
- 
  if(s.cash < cost){ toast('Нет денег на материалы'); isWorking=false; render(); return; }
- 
  s.cash -= cost;
  s.progress = Math.min(100, s.progress + gain);
  s.workActions = (s.workActions||0) + 1;
- 
  if(mult === 2.0) toast(`ИДЕАЛЬНО! +${gain}% к прогрессу`);
  else if(mult === 1.0) toast(`Хорошо! +${gain}% к прогрессу`);
  else toast(`Слабо... +${gain}% к прогрессу`);
- 
  checkAchievements();
  isWorking = false;
  render();
@@ -413,7 +360,6 @@ function buyUpgrade(u) {
  render();
  save();
 }
-
 function buyTech(t) {
  if(s.techOwned.includes(t.id)) return;
  if(s.cash < t.cost){ toast('Недостаточно средств'); return; }
@@ -424,7 +370,6 @@ function buyTech(t) {
  save();
 }
 
-// === РЕНДЕР ===
 function render(){
  if(isNaN(s.progress)) s.progress = 0;
  document.getElementById('cash').textContent = fmt(s.cash)+' ₽';
@@ -432,77 +377,53 @@ function render(){
  document.getElementById('progress').style.width = s.progress+'%';
  document.getElementById('progressText').textContent = 'Готовность: '+Math.floor(s.progress)+'%';
  document.getElementById('workers').textContent = 'Бригада: '+s.workers;
- 
- // Обновляем название этапа
  document.getElementById('stage').textContent = STAGES[s.stage] || 'Сдан';
- 
  const loc = MAP_LOCATIONS.find(l => l.id === s.projectType) || MAP_LOCATIONS[0];
  document.getElementById('projectName').textContent = loc.icon + ' ' + loc.name;
- 
  document.getElementById('compLevel').textContent = s.completed < 3 ? 'Бригадир' : s.completed < 10 ? 'Прораб' : 'Застройщик';
  document.getElementById('compDone').textContent = s.completed;
  document.getElementById('econCash').textContent = fmt(s.cash)+' ₽';
  document.getElementById('econDebt').textContent = fmt(s.debt)+' ₽';
- 
  document.getElementById('workBtn').disabled = s.progress >= 100 || isWorking;
  document.getElementById('startBtn').disabled = s.progress < 100;
  
- // Улучшения
  const uGrid = document.getElementById('upgradesList');
  uGrid.innerHTML = '';
  UPGRADES.forEach(u => {
   const owned = s[u.id];
   const d = document.createElement('div');
   d.className = 'upgrade';
-  d.innerHTML = `<b>${u.name}</b><small>${u.desc}</small>
-   <button class="${owned?'secondary':''}" ${owned?'disabled':''}>${owned?'Куплено ✓':fmt(u.cost)+' ₽'}</button>`;
+  d.innerHTML = `<b>${u.name}</b><small>${u.desc}</small><button class="${owned?'secondary':''}" ${owned?'disabled':''}>${owned?'Куплено ✓':fmt(u.cost)+' ₽'}</button>`;
   if(!owned) d.querySelector('button').onclick = ()=>buyUpgrade(u);
   uGrid.append(d);
  });
 
- // Техника
  const tGrid = document.getElementById('techCollection');
  tGrid.innerHTML = '';
  TECH_CARDS.forEach(t => {
   const owned = s.techOwned.includes(t.id);
   const d = document.createElement('div');
   d.className = 'upgrade';
-  d.innerHTML = `<b>${t.icon} ${t.name}</b><small>+${t.bonus*100}% к работе</small>
-   <button class="${owned?'secondary':''}" ${owned?'disabled':''}>${owned?'Есть ✓':fmt(t.cost)+' ₽'}</button>`;
+  d.innerHTML = `<b>${t.icon} ${t.name}</b><small>+${t.bonus*100}% к работе</small><button class="${owned?'secondary':''}" ${owned?'disabled':''}>${owned?'Есть ✓':fmt(t.cost)+' ₽'}</button>`;
   if(!owned) d.querySelector('button').onclick = ()=>buyTech(t);
   tGrid.append(d);
  });
 
- // Карта
  const mapList = document.getElementById('mapList');
  mapList.innerHTML = '';
  MAP_LOCATIONS.forEach(l => {
   const d = document.createElement('div');
   d.className = 'upgrade'; d.style.marginBottom = '8px';
-  d.innerHTML = `<div style="display:flex;justify-content:space-between">
-   <b>${l.icon} ${l.name}</b><b class="gold">${fmt(l.revenue)} ₽</b></div>
-   <small>Бюджет: ${fmt(l.cost)} ₽ · ${l.floors} эт.</small>
-   <button class="secondary" style="margin-top:6px">${s.projectType===l.id?'Выбрано':'Выбрать'}</button>`;
+  d.innerHTML = `<div style="display:flex;justify-content:space-between"><b>${l.icon} ${l.name}</b><b class="gold">${fmt(l.revenue)} ₽</b></div><small>Бюджет: ${fmt(l.cost)} ₽ · ${l.floors} эт.</small><button class="secondary" style="margin-top:6px">${s.projectType===l.id?'Выбрано':'Выбрать'}</button>`;
   d.querySelector('button').onclick = ()=>{ s.projectType = l.id; render(); toast('Объект выбран'); };
   mapList.append(d);
  });
 
- // Ежедневка
  const today = new Date().toDateString();
- if(s.dailyClaimDate !== today){
-  document.getElementById('dailyClaimBtn').disabled = false;
-  document.getElementById('dailyClaimBtn').textContent = 'Забрать награду';
- } else {
-  document.getElementById('dailyClaimBtn').disabled = true;
-  document.getElementById('dailyClaimBtn').textContent = '✅ Получено';
- }
-
- if(s.lastWheelSpin !== today){
-  document.getElementById('spinBtn').disabled = false;
- } else {
-  document.getElementById('spinBtn').disabled = true;
-  document.getElementById('spinBtn').textContent = 'Завтра';
- }
+ if(s.dailyClaimDate !== today){ document.getElementById('dailyClaimBtn').disabled = false; document.getElementById('dailyClaimBtn').textContent = 'Забрать награду'; }
+ else { document.getElementById('dailyClaimBtn').disabled = true; document.getElementById('dailyClaimBtn').textContent = '✅ Получено'; }
+ if(s.lastWheelSpin !== today){ document.getElementById('spinBtn').disabled = false; }
+ else { document.getElementById('spinBtn').disabled = true; document.getElementById('spinBtn').textContent = 'Завтра'; }
 
  updateEnv();
  animateCash();
@@ -525,32 +446,27 @@ function animateCash(){
 function checkAchievements(){
  ACHIEVEMENTS.forEach(a => {
   if(!s.achievements.includes(a.id) && a.cond()){
-   s.achievements.push(a.id);
-   s.cash += a.reward;
-   toast(`🏆 ${a.name}! +${a.reward} ₽`);
+   s.achievements.push(a.id); s.cash += a.reward; toast(`🏆 ${a.name}! +${a.reward} ₽`);
   }
  });
 }
 
-// === ВКЛАДКИ ===
 document.querySelectorAll('.tabs button').forEach(btn => {
  btn.onclick = ()=>{
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   const tab = btn.dataset.tab;
   document.getElementById('company').hidden = tab !== 'company';
-  document.getElementById('chatSection').style.display = 'none'; // Скрываем чат при переключении
+  document.getElementById('chatSection').style.display = 'none';
   document.getElementById('map').hidden = tab !== 'map';
   document.getElementById('upgrades').hidden = tab !== 'upgrades';
   document.getElementById('leaderboard').hidden = tab !== 'leaderboard';
   document.getElementById('finance').hidden = tab !== 'finance';
-
   if(tab === 'leaderboard') loadLeaderboard();
   if(tab === 'company' && chatTimer) { clearInterval(chatTimer); chatTimer = null; }
  };
 });
 
-// === МОДАЛКИ ===
 function showModal(html, btnText='Ок', action=null){
  document.getElementById('modalBody').innerHTML = html;
  document.getElementById('modalBtn').textContent = btnText;
@@ -565,31 +481,23 @@ function showAchievements(){
  let html = `<div class="modal-icon">🏆</div><h2>Достижения</h2><div style="max-height:300px;overflow-y:auto;margin-top:10px">`;
  ACHIEVEMENTS.forEach(a => {
   const done = s.achievements.includes(a.id);
-  html += `<div class="ach-item ${done?'done':''}">
-   <div class="ach-icon">${a.icon}</div>
-   <div class="ach-text"><b>${a.name}</b><small>${a.desc} · ${a.reward} ₽</small></div>
-   ${done?'<div style="margin-left:auto;color:var(--green)">✓</div>':''}
-  </div>`;
+  html += `<div class="ach-item ${done?'done':''}"><div class="ach-icon">${a.icon}</div><div class="ach-text"><b>${a.name}</b><small>${a.desc} · ${a.reward} ₽</small></div>${done?'<div style="margin-left:auto;color:var(--green)">✓</div>':''}</div>`;
  });
  html += '</div>';
  showModal(html, 'Закрыть');
 }
 
-// === КОЛЕСО ===
 document.getElementById('spinBtn').onclick = ()=>{
  const today = new Date().toDateString();
  if(s.lastWheelSpin === today) return;
  s.lastWheelSpin = today; save();
- const wheelHtml = `<div class="modal-icon">🎡</div><h2>Крути!</h2>
-  <div class="wheel-container"><div class="wheel-arrow"></div><div class="wheel" id="wheelEl"></div></div>`;
+ const wheelHtml = `<div class="modal-icon">🎡</div><h2>Крути!</h2><div class="wheel-container"><div class="wheel-arrow"></div><div class="wheel" id="wheelEl"></div></div>`;
  showModal(wheelHtml, 'Закрыть');
- 
  const wheel = document.getElementById('wheelEl');
  const prizes = [100, 500, 1000, 0, 2000, 0, 500, 5000];
  const deg = 1800 + Math.random() * 360;
  wheel.style.transform = `rotate(${deg}deg)`;
  haptic('heavy');
- 
  setTimeout(()=>{
   const index = Math.floor((deg % 360) / 45);
   const prize = prizes[index];
@@ -599,7 +507,6 @@ document.getElementById('spinBtn').onclick = ()=>{
  }, 4200);
 };
 
-// === ЕЖЕДНЕВКА ===
 document.getElementById('dailyClaimBtn').onclick = ()=>{
  const today = new Date().toDateString();
  if(s.dailyClaimDate === today) return;
@@ -611,7 +518,6 @@ document.getElementById('dailyClaimBtn').onclick = ()=>{
  render(); save();
 };
 
-// === ЭТАПЫ ===
 document.getElementById('workBtn').onclick = doWork;
 document.getElementById('startBtn').onclick = ()=>{
  if(s.progress < 100) return;
@@ -619,7 +525,6 @@ document.getElementById('startBtn').onclick = ()=>{
  const income = Math.round(loc.revenue * 0.2);
  s.cash += income;
  s.stage++;
- 
  if(s.stage >= 5){
   s.completed++; s.stage = 0; s.progress = 0; s.rep += 2;
   toast(`Объект сдан! +${fmt(income)} ₽`);
@@ -632,7 +537,6 @@ document.getElementById('startBtn').onclick = ()=>{
  render(); save();
 };
 
-// === ЧАТ И УВЕДОМЛЕНИЯ ===
 document.getElementById('openChatBtn').onclick = () => {
  const sec = document.getElementById('chatSection');
  const isHidden = sec.style.display === 'none';
@@ -642,9 +546,10 @@ document.getElementById('openChatBtn').onclick = () => {
 };
 
 async function loadChat(){
- if(!initData) return;
+ if(!initData) { document.getElementById('chatStatus').textContent = 'Нет Telegram'; return; }
  try {
   const res = await fetch(API_URL+'/api/chat/list', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ initData }) });
+  if(!res.ok) throw new Error('Сеть');
   const data = await res.json();
   const list = document.getElementById('chatMessages');
   if(data.messages && data.messages.length){
@@ -653,8 +558,11 @@ async function loadChat(){
    document.getElementById('chatStatus').textContent = 'Онлайн';
   } else {
    list.innerHTML = '<div class="muted" style="text-align:center;padding:20px">Пока тихо...</div>';
+   document.getElementById('chatStatus').textContent = 'Онлайн (0)';
   }
- } catch(e) {}
+ } catch(e) {
+  document.getElementById('chatStatus').textContent = '⚠️ Ошибка чата';
+ }
 }
 
 document.getElementById('sendChatBtn').onclick = async ()=>{
@@ -675,7 +583,6 @@ document.getElementById('notifyToggleBtn').onclick = async ()=>{
  } catch(e) { toast('Ошибка'); }
 };
 
-// === БАНК ===
 async function loadLeaderboard(){
  const list = document.getElementById('leaderboardList');
  list.innerHTML = '<div class="muted">Загрузка...</div>';
@@ -683,9 +590,7 @@ async function loadLeaderboard(){
   const res = await fetch(API_URL + '/api/leaderboard', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ initData }) });
   const data = await res.json();
   if(data.players && data.players.length){
-   list.innerHTML = data.players.map(p => `<div class="upgrade" style="margin-bottom:6px">
-    <div style="display:flex;justify-content:space-between"><b>${p.position}. ${p.name}</b><span class="gold">${fmt(p.cash)} ₽</span></div>
-    <small>${p.company} · ${p.rep} ★</small></div>`).join('');
+   list.innerHTML = data.players.map(p => `<div class="upgrade" style="margin-bottom:6px"><div style="display:flex;justify-content:space-between"><b>${p.position}. ${p.name}</b><span class="gold">${fmt(p.cash)} ₽</span></div><small>${p.company} · ${p.rep} ★</small></div>`).join('');
   } else { list.innerHTML = '<div class="muted">Пока никого нет.</div>'; }
  } catch(e){ list.innerHTML = '<div class="muted">Ошибка сети</div>'; }
 }
@@ -694,7 +599,6 @@ document.getElementById('econLoanSmall').onclick = ()=>{ if(s.debt < 10000){ s.c
 document.getElementById('econPayAll').onclick = ()=>{ if(s.cash >= s.debt && s.debt>0){ s.cash -= s.debt; s.debt = 0; render(); save(); toast('Долг погашен'); }};
 document.getElementById('buyMaterialsBtn').onclick = ()=>{ if(s.cash>=500){ s.cash-=500; s.materials+=100; render(); save(); toast('Материалы куплены'); }};
 
-// === ОБЛАКО ===
 let cloudEnabled = false;
 async function initCloud(){
  if(!initData){ document.getElementById('cloudStatus').textContent = 'Нет Telegram'; return; }
@@ -718,7 +622,6 @@ function save(){
  }
 }
 
-// === СТАРТ ===
 render();
 initCloud().then(()=>render());
 setInterval(updateEnv, 60000);

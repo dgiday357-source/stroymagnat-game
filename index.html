@@ -139,6 +139,15 @@ button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel
  </div>
  <section class="card" id="company">
   <h2>📋 Твоя компания</h2>
+<div class="card">
+  <h3>🏢 Моя компания</h3>
+  <div id="companyNameDisplay">
+    Моя строительная компания
+  </div>
+  <button id="renameCompanyBtn">
+    Изменить название
+  </button>
+</div>
   <p class="muted">Небольшая бригада, первый объект и большие планы. Доведи дом до сдачи, чтобы получить прибыль.</p>
   <div class="grid">
    <div class="upgrade"><small>АКТИВНЫЙ ОБЪЕКТ</small><b>Жилой дом</b><small>1 очередь строительства</small></div>
@@ -197,6 +206,10 @@ button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel
 <div class="toast" id="toast"></div>
 <script>
 const defaults={cash:2500,rep:0,progress:0,stage:0,workers:3,power:10,crew:false,mixer:false,crane:false,foreman:false,rentedCrane:false,completed:0,quality:100,safety:100,floors:0,siteEvent:0,contractsDone:0,contractsTaken:[],projectType:'residential'};
+ companyName:'Моя строительная компания',
+ cash:2500,
+ rep:0,
+ progress:0,
 let s={...defaults};
 try{const saved=JSON.parse(localStorage.getItem('stroymagnat_save')||'null');if(saved)s={...s,...saved}}catch(e){}
 if(!Array.isArray(s.contractsTaken)){
@@ -399,6 +412,10 @@ function render(){
  document.getElementById('progress').style.width=s.progress+'%';document.getElementById('progressText').textContent='Готовность: '+s.progress+'%';
  document.getElementById('stage').textContent=stages[s.stage];document.getElementById('workers').textContent='Бригада: '+s.workers+' чел.';
  document.getElementById('workerCount').textContent=s.workers+' человек';
+const companyNameDisplay=document.getElementById('companyNameDisplay');
+if(companyNameDisplay){
+ companyNameDisplay.textContent=s.companyName||'Моя строительная компания';
+}
  document.getElementById('quality').textContent=s.quality+'%';
  document.getElementById('safety').textContent=s.safety+'%';
  const maxFloors=project().floors;
@@ -552,7 +569,27 @@ document.querySelectorAll('.projectChoice').forEach(el=>{
   render();
  };
 });
+document.getElementById('renameCompanyBtn').onclick=()=>{
+ const name=prompt('Введи название своей строительной компании:');
 
+ if(name===null)return;
+
+ const cleanName=name.trim();
+
+ if(cleanName.length<3){
+  toast('Минимум 3 символа');
+  return;
+ }
+
+ if(cleanName.length>40){
+  toast('Максимум 40 символов');
+  return;
+ }
+
+ s.companyName=cleanName;
+ toast('Компания переименована!');
+ render();
+};
 initCloudSave();
 </script>
 </body></html>

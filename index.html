@@ -467,46 +467,92 @@ const contractData=[
  {id:2,cost:2000,reward:4200,rep:2,label:'Контракт «Парк»'},
  {id:3,cost:3500,reward:7500,rep:3,label:'Контракт «Север»'}
 ];
+
 function renderContracts(){
  contractData.forEach(c=>{
   const b=document.getElementById('contract'+c.id);
+  if(!b)return;
+
   const done=s.contractsTaken.includes(c.id);
   b.disabled=done||s.cash<c.cost;
   b.textContent=done?'Выполнено ✓':(s.cash<c.cost?'Нужно '+fmt(c.cost)+' ₽':'Взять контракт · '+fmt(c.cost)+' ₽');
  });
+
  const rank=document.getElementById('playerRank');
  if(rank)rank.textContent='3. Твоя компания — '+s.rep+' ★';
- const cd=document.getElementById('contractsDone');if(cd)cd.textContent=s.contractsDone;
+
+ const cd=document.getElementById('contractsDone');
+ if(cd)cd.textContent=s.contractsDone;
 }
+
 contractData.forEach(c=>{
- document.getElementById('contract'+c.id).onclick=()=>{
+ const b=document.getElementById('contract'+c.id);
+ if(!b)return;
+
+ b.onclick=()=>{
   if(s.contractsTaken.includes(c.id))return;
-  if(s.cash<c.cost){toast('Для контракта нужно '+fmt(c.cost)+' ₽');return;}
+  if(s.cash<c.cost){
+   toast('Для контракта нужно '+fmt(c.cost)+' ₽');
+   return;
+  }
+
   s.cash-=c.cost;
   s.cash+=c.reward;
   s.rep+=c.rep;
   s.contractsTaken.push(c.id);
   s.contractsDone++;
+
   toast(c.label+' выполнен! Прибыль '+fmt(c.reward-c.cost)+' ₽');
   render();
  };
 });
 
-document.getElementById('crewBtn').onclick=()=>buy('crew',900,5,2);
-document.getElementById('mixerBtn').onclick=()=>buy('mixer',1400,5);
-document.getElementById('craneBtn').onclick=()=>buy('crane',3000,10);
-document.getElementById('rentCraneBtn').onclick=()=>{if(s.crane){toast('У тебя уже есть собственный кран');return;}if(s.rentedCrane){toast('Кран уже арендован для текущего объекта');return;}if(s.cash<700){toast('Не хватает 700 ₽ на аренду крана');return;}s.cash-=700;s.rentedCrane=true;toast('Кран арендован на текущий объект: +10% к работе');render();};
-document.getElementById('foremanBtn').onclick=()=>buy('foreman',1800,5);
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
- ['company','upgrades','contracts','shop'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.tab);
+function bindClick(id,handler){
+ const el=document.getElementById(id);
+ if(el)el.onclick=handler;
+}
+
+bindClick('crewBtn',()=>buy('crew',900,5,2));
+bindClick('mixerBtn',()=>buy('mixer',1400,5));
+bindClick('craneBtn',()=>buy('crane',3000,10));
+
+bindClick('rentCraneBtn',()=>{
+ if(s.crane){toast('У тебя уже есть собственный кран');return;}
+ if(s.rentedCrane){toast('Кран уже арендован для текущего объекта');return;}
+ if(s.cash<700){toast('Не хватает 700 ₽ на аренду крана');return;}
+
+ s.cash-=700;
+ s.rentedCrane=true;
+ toast('Кран арендован на текущий объект: +10% к работе');
+ render();
 });
 
-document.querySelectorAll('.projectChoice').forEach(el=>el.onclick=()=>{
- if(s.progress!==0||s.stage!==0){toast('Заверши или сдай текущий объект, чтобы сменить проект');return;}
- s.projectType=el.dataset.project;s.floors=0;
- toast('Выбран объект: '+project().name);render();
+bindClick('foremanBtn',()=>buy('foreman',1800,5));
+
+document.querySelectorAll('[data-tab]').forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+  ['company','upgrades','contracts','shop'].forEach(id=>{
+   const el=document.getElementById(id);
+   if(el)el.hidden=id!==b.dataset.tab;
+  });
+ };
 });
+
+document.querySelectorAll('.projectChoice').forEach(el=>{
+ el.onclick=()=>{
+  if(s.progress!==0||s.stage!==0){
+   toast('Заверши или сдай текущий объект, чтобы сменить проект');
+   return;
+  }
+
+  s.projectType=el.dataset.project;
+  s.floors=0;
+  toast('Выбран объект: '+project().name);
+  render();
+ };
+});
+
 initCloudSave();
 </script>
 </body></html>

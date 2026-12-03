@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0a0f16">
-<title>СТРОЙМАГНАТ 2.1</title>
+<title>СТРОЙМАГНАТ 2.2</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#0a0f16;--bg2:#0f1822;--glass:rgba(30,45,60,.55);--glass2:rgba(40,60,80,.7);--border:rgba(120,160,200,.15);--border2:rgba(120,160,200,.28);--gold:#ffc247;--gold2:#ff9a3c;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--muted:#8ba0b8;--text:#eaf2fc}
@@ -29,12 +29,11 @@ body{margin:0;background:radial-gradient(circle at 20% 0%,rgba(96,165,250,.08),t
 .market-item{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;padding:8px;font-size:11px;text-align:center}
 .market-item small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}
 .market-item b{display:block;font-size:14px;margin-top:2px}
-.trend-up{color:var(--red)} .trend-down{color:var(--green)} .trend-flat{color:var(--muted)}
 
 .env-bar{display:flex;justify-content:space-between;background:rgba(0,0,0,.2);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:12px;font-weight:700}
 .env-item{display:flex;align-items:center;gap:6px}
 
-/* === SCENE 2.1 === */
+/* === SCENE === */
 .scene{border-radius:20px;height:220px;position:relative;overflow:hidden;margin-bottom:14px;border:1px solid var(--border);box-shadow:inset 0 0 40px rgba(0,0,0,.2)}
 .sky{position:absolute;inset:0;transition:background 2s ease}
 .scene.winter .sky{background:linear-gradient(180deg,#b3c6d6 0%,#e0eaf3 100%)}
@@ -61,26 +60,21 @@ body{margin:0;background:radial-gradient(circle at 20% 0%,rgba(96,165,250,.08),t
 .pit{position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(180deg,#4a3728,#2a1f15);border-radius:4px 4px 0 0;opacity:0;transition:opacity .6s}
 .foundation{position:absolute;bottom:0;left:0;width:0%;height:12px;background:linear-gradient(180deg,#9aa7a7,#6b7878);border-radius:2px;border:1px solid #8a9797;transition:width .6s}
 
-/* Base building structure */
 .building{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:60%;height:0%;display:flex;flex-direction:column-reverse;align-items:stretch;transition:height .8s cubic-bezier(.4,0,.2,1)}
 .floor{flex:1;background:repeating-linear-gradient(0deg,#c5d3d8 0 8px,#8fa3ab 8px 10px);border:1px solid #7a8a92;border-bottom:none;position:relative}
 .floor::before{content:'';position:absolute;inset:2px 4px;background:repeating-linear-gradient(90deg,#4a7a8c 0 5px,transparent 5px 10px);opacity:.8}
 .roof{position:absolute;top:-12px;left:-6px;right:-6px;height:14px;background:linear-gradient(135deg,#e4a52e,#b87a1a);border-radius:4px 4px 0 0;opacity:0;transition:opacity .6s}
 
-/* --- CUSTOM BUILDING SHAPES --- */
-/* Дача */
 .scene.cottage .building{width:70%}
 .scene.cottage .floor{background:#d6c6a5;border-color:#9c8c6b}
 .scene.cottage .floor::before{background:repeating-linear-gradient(90deg,#718c91 0 4px,transparent 4px 12px)}
 .scene.cottage .roof{background:linear-gradient(135deg,#cd5c5c,#8b3a3a);clip-path:polygon(50% 0, 100% 100%, 0 100%);height:30px;top:-30px;left:-2px;right:-2px;border-radius:0}
 
-/* Промзона (широкая) */
 .scene.industrial .building{width:90%}
 .scene.industrial .floor{background:#bcae8d;border-color:#758d91}
 .scene.industrial .floor::before{background:repeating-linear-gradient(90deg,#4a7a8c 0 12px,transparent 12px 16px)}
 .scene.industrial .roof{height:8px;top:-8px;border-radius:2px;background:#555}
 
-/* Небоскрёб (узкий и высокий) */
 .scene.skyscraper .building{width:40%}
 .scene.skyscraper .floor{background:repeating-linear-gradient(0deg,#a3c4d1 0 10px,#6b8a99 10px 12px)}
 .scene.skyscraper .roof{background:linear-gradient(135deg,#ffc247,#ff9a3c);height:6px;border-radius:2px;top:-6px}
@@ -123,7 +117,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .project-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .project-head b{font-size:15px}
 .project-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
-.project-req{font-size:11px;color:var(--red);margin-top:6px;background:rgba(248,113,113,.1);padding:4px 8px;border-radius:6px;display:inline-block}
+.project-req{font-size:11px;color:var(--red);margin-top:6px;background:rgba(248,113,113,.1);padding:6px 8px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 
 .tender-card{background:linear-gradient(135deg,rgba(255,194,71,.1),rgba(255,154,60,.05));border:1px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px;position:relative;overflow:hidden}
 .tender-timer{position:absolute;top:8px;right:8px;font-size:10px;background:var(--red);color:#fff;padding:3px 8px;border-radius:100px;font-weight:700}
@@ -317,7 +311,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  </section>
 
  <div class="notice" style="text-align:center;font-size:11px;color:var(--muted);padding:12px">
-  Версия 2.1 · <span id="cloudStatus">Загрузка...</span>
+  Версия 2.2 · <span id="cloudStatus">Загрузка...</span>
  </div>
 </div>
 
@@ -355,11 +349,10 @@ const PROJECTS = [
 ];
 
 const STAGES = ['Фундамент','Каркас','Стены','Кровля','Отделка','Сдача','Финал'];
-const UPGRADES = [
- { id:'crew', name:'👷 Нанять бригаду', desc:'+2 рабочих, +5 к силе', cost:900, power:5, workers:2 },
- { id:'mixer', name:'🚚 Миксер', desc:'+5 к силе', cost:1400, power:5, workers:0 },
- { id:'crane', name:'🏗️ Кран', desc:'+10 к силе', cost:3000, power:10, workers:0 },
- { id:'foreman', name:'📐 Прораб', desc:'+5 к силе', cost:1800, power:5, workers:0 }
+const STATIC_UPGRADES = [
+ { id:'mixer', name:'🚚 Миксер', desc:'+5 к силе', cost:1400, power:5 },
+ { id:'crane', name:'🏗️ Кран', desc:'+10 к силе', cost:3000, power:10 },
+ { id:'foreman', name:'📐 Прораб', desc:'+5 к силе', cost:1800, power:5 }
 ];
 const ACHIEVEMENTS = [
  { id:'a1', name:'Первый шаг', desc:'Сдать 1 объект', icon:'🏠', reward:1000, cond:()=>s.completed>=1 },
@@ -386,6 +379,11 @@ let lastCashValue = null, isWorking = false, chatTimer = null;
 function getProject(){ return PROJECTS.find(p=>p.id===s.projectId) || PROJECTS[0]; }
 function getSeason(){ return SEASONS[Math.floor(new Date().getMonth()/3)]; }
 
+function getCrewCost() {
+ // Чем больше рабочих, тем дороже нанять следующих
+ return 900 + Math.max(0, s.workers - 3) * 400;
+}
+
 function updateMarket(){
  const today = new Date().toDateString();
  if(s.lastMarketUpdate === today) return;
@@ -401,7 +399,6 @@ function updateEnv(){
  currentWeather = WEATHERS[todayHash % 3];
  document.getElementById('envSeason').innerHTML = `${currentSeason.icon} ${currentSeason.name} (${Math.round((currentSeason.mult-1)*100)}%)`;
  document.getElementById('envWeather').innerHTML = `${currentWeather.icon} ${currentWeather.name} (${Math.round((currentWeather.mult-1)*100)}%)`;
- 
  const scene = document.getElementById('constructionScene');
  scene.className = 'scene ' + currentSeason.class + ' ' + s.projectId;
 }
@@ -527,19 +524,35 @@ function updateScene(){
  const totalStages = p.stageCount;
  const done = s.stage;
  
- // VISUAL HEIGHT LOGIC based on project
  let heightPercent = Math.round((done + stageProgress) / totalStages * 100);
  heightPercent = Math.min(100, Math.max(0, heightPercent));
  
- // Adjust max visual height depending on the building type
  if(p.id === 'cottage') building.style.height = Math.round(heightPercent * 0.4) + 'px';
  else if(p.id === 'industrial') building.style.height = Math.round(heightPercent * 0.8) + 'px';
  else if(p.id === 'skyscraper') building.style.height = Math.round(heightPercent * 1.3) + '%';
  else building.style.height = Math.round(heightPercent * 0.9) + '%';
 
- // Show roof only when almost done
  roof.style.opacity = (done >= totalStages-1) ? 1 : 0;
  label.textContent = `№${s.completed+1} · ${STAGES[s.stage]||'Сдан'} ${Math.floor(s.progress)}%`;
+}
+
+// Функция найма рабочих
+function buyCrew() {
+ const cost = getCrewCost();
+ if(!spend(cost, 'Найм рабочих')) return;
+ s.workers += 2;
+ s.power += 5;
+ toast(`Наняты 2 рабочих! (Всего: ${s.workers})`);
+ save(); render();
+}
+
+function buyStaticUpgrade(u){
+ if(s[u.id]) return;
+ if(!spend(u.cost, 'Улучшение: '+u.name)) return;
+ s[u.id] = true;
+ s.power += u.power;
+ save(); render();
+ toast('Куплено: '+u.name);
 }
 
 function render(){
@@ -593,20 +606,31 @@ function render(){
  document.getElementById('startBtn').disabled = s.progress<100;
  document.getElementById('startBtn').textContent = s.stage >= p.stageCount-1 ? '🏁 Сдать объект' : 'Сдать этап';
 
- // Upgrades
+ // Обновление магазина
  const uGrid = document.getElementById('upgradesList');
  uGrid.innerHTML = '';
- UPGRADES.forEach(u=>{
+ 
+ // Карточка найма (всегда доступна)
+ const crewCost = getCrewCost();
+ const crewHtml = `<div class="upgrade">
+   <b>👷 Нанять бригаду</b><small>+2 рабочих, +5 к силе</small>
+   <button class="${s.cash>=crewCost?'':'secondary'}">${fmt(crewCost)} ₽</button>
+ </div>`;
+ uGrid.innerHTML += crewHtml;
+ uGrid.querySelector('button').onclick = buyCrew;
+
+ // Карточки статических улучшений
+ STATIC_UPGRADES.forEach(u=>{
   const owned = s[u.id];
   const d = document.createElement('div');
   d.className = 'upgrade';
   d.innerHTML = `<b>${u.name}</b><small>${u.desc}</small>
    <button class="${owned?'secondary':''}" ${owned?'disabled':''}>${owned?'Куплено':fmt(u.cost)+' ₽'}</button>`;
-  if(!owned) d.querySelector('button').onclick = ()=>buyUpgrade(u);
+  if(!owned) d.querySelector('button').onclick = ()=>buyStaticUpgrade(u);
   uGrid.append(d);
  });
 
- // Projects
+ // Проекты
  const pList = document.getElementById('projectList');
  pList.innerHTML = '';
  PROJECTS.forEach(pr=>{
@@ -618,11 +642,11 @@ function render(){
   let reqHtml = '';
   if(s.rep < pr.reqRep) reqHtml += `<div class="project-req">🔒 Нужно ★ ${pr.reqRep} репутации</div>`;
   
-  // ВОТ ЗДЕСЬ МЫ ДОБАВИЛИ КНОПКУ НАЙМА ПРЯМО В КАРТОЧКУ
   if(s.workers < pr.reqWorkers) {
-    reqHtml += `<div class="project-req" style="display:flex; justify-content:space-between; align-items:center;">
-      <span>🔒 Нужно 👷 ${pr.reqWorkers} раб. (у вас ${s.workers})</span>
-      <button class="danger" style="width:auto; margin:0; padding:4px 8px; font-size:10px;" onclick="event.stopPropagation(); buyUpgrade(UPGRADES[0])">+2 Рабочих</button>
+    const c = getCrewCost();
+    reqHtml += `<div class="project-req">
+      <span>🔒 Нужно 👷 ${pr.reqWorkers} раб.</span>
+      <button class="danger" style="width:auto; margin:0; padding:4px 8px; font-size:10px;" onclick="event.stopPropagation(); buyCrew()">+2 Рабочих (${fmt(c)} ₽)</button>
     </div>`;
   }
 
@@ -769,16 +793,6 @@ function renderRivals(){
    <span><span class="rival-icon">${r.icon}</span>${i+1}. ${r.name}</span>
    <b>${r.score}</b>
   </div>`).join('');
-}
-
-function buyUpgrade(u){
- if(s[u.id]) return;
- if(!spend(u.cost, 'Улучшение: '+u.name)) return;
- s[u.id] = true;
- s.power += u.power;
- s.workers += u.workers;
- save(); render();
- toast('Куплено: '+u.name);
 }
 
 document.querySelectorAll('.tabs button').forEach(btn=>{

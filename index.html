@@ -136,7 +136,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div class="stat"><small>РЕПУТАЦИЯ</small><b id="rep">0 ★</b></div>
  </div>
 
- <!-- ЭНЕРГИЯ -->
  <div class="energy-container">
   <div class="energy-info">
    <small><span>ЭНЕРГИЯ</span><span id="energyText">100 / 100</span></small>
@@ -218,11 +217,11 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <h2>⚔️ Тендеры и конкуренты</h2>
   <p class="muted">Срочные заказы — их надо выхватывать у конкурентов. Победа даёт большой куш.</p>
   <div id="tendersList" style="margin-top:12px"></div>
-  <h3 style="font-size:14px;margin:16px 0 8px">💎 VIP-Тендеры (Скоро)</h3>
-  <div class="tender-card vip-tender" style="opacity:0.8">
+  <h3 style="font-size:14px;margin:16px 0 8px">💎 VIP-Тендеры</h3>
+  <div class="tender-card vip-tender">
     <b style="font-size:15px;color:#a855f7">🏗️ Элитный небоскреб</b>
     <div class="muted" style="margin-top:6px;font-size:11px">Награда: <b style="color:#a855f7">500 000 ₽</b> · Только для VIP</div>
-    <button class="secondary" style="margin-top:8px;font-size:13px" onclick="toast('Покупка VIP-подписки появится в следующем обновлении!')">⭐ Купить доступ</button>
+    <button class="secondary" style="margin-top:8px;font-size:13px" onclick="buyVip()">⭐ Купить доступ за 199 ⭐</button>
   </div>
   <h3 style="font-size:14px;margin:16px 0 8px">🏆 Рейтинг игроков (Онлайн)</h3>
   <div id="onlineLeaderboard" class="muted">Загрузка...</div>
@@ -230,7 +229,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div id="rivalsList"></div>
  </section>
 
- <!-- КОМПАНИЯ (скрыта, вызывается через модалку) -->
  <section class="card" id="companyModalSection" hidden>
   <h2>📋 Твоя компания</h2>
   <div class="grid" style="margin-top:10px">
@@ -284,14 +282,11 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  </section>
 
  <div class="notice" style="text-align:center;font-size:11px;color:var(--muted);padding:12px">
-  Версия 3.3 · <span id="cloudStatus">Загрузка...</span>
+  Версия 3.4 · <span id="cloudStatus">Загрузка...</span>
  </div>
 </div>
 
-<!-- Плавающая кнопка чата -->
 <div class="fab-chat" onclick="toggleChat()">💬</div>
-
-<!-- Универсальное модальное окно -->
 <div class="modal-overlay" id="modalOverlay"><div class="modal"><div id="modalBody"></div><button id="modalBtn">Ок</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="modal-overlay" id="minigameOverlay"><div class="modal" style="text-align:center"><h2>Нажми в зеленой зоне!</h2><div class="mg-track"><div class="mg-target"></div><div class="mg-line" id="mgLine"></div></div><button id="mgStopBtn" style="padding:20px;font-size:18px">🔨 СТРОИТЬ</button></div></div>
@@ -309,7 +304,6 @@ const defaults = {
  materials:20, fuel:10, insured:false, debt:0, creditScore:100,
  totalRevenue:0, totalExpenses:0, totalTax:0, economyHistory:[], achievements:[],
  lastMarketUpdate:null, matPrice:10, fuelPrice:20, tenderList:null, lastTenderUpdate:null,
- // НОВЫЕ ПОЛЯ
  energy:100, lastEnergyUpdate: Date.now(), lastPayday: Date.now(), bankruptcyDays: 0
 };
 let s = { ...defaults, ...JSON.parse(localStorage.getItem('stroymagnat_save')||'{}') };
@@ -359,11 +353,9 @@ function getProject(){ return PROJECTS.find(p=>p.id===s.projectId) || PROJECTS[0
 function getSeason(){ return SEASONS[Math.floor(new Date().getMonth()/3)]; }
 function getCrewCost() { return 900 + Math.max(0, s.workers - 3) * 400; }
 
-// === ЭНЕРГИЯ И ЗАРПЛАТА ===
 function checkEnergyAndPayday() {
  const now = Date.now();
  
- // 1. Восстановление энергии (1 ед каждые 3 минуты = 180000 мс)
  const timePassed = now - (s.lastEnergyUpdate || now);
  const energyToAdd = Math.floor(timePassed / 180000);
  if (energyToAdd > 0 && s.energy < 100) {
@@ -372,7 +364,6 @@ function checkEnergyAndPayday() {
  }
  if (s.energy >= 100) s.lastEnergyUpdate = now;
  
- // 2. Ежедневная зарплата (каждые 24 часа)
  const dayPassed = now - (s.lastPayday || now);
  if (dayPassed > 86400000) {
   const days = Math.floor(dayPassed / 86400000);
@@ -391,11 +382,10 @@ function checkEnergyAndPayday() {
     return;
    }
   } else {
-   s.bankruptcyDays = 0; // Сброс, если вышли в плюс
+   s.bankruptcyDays = 0;
   }
  }
  
- // Обновляем полоску в UI
  document.getElementById('energyText').textContent = `${s.energy} / 100`;
  document.getElementById('energyBar').style.width = `${s.energy}%`;
  document.getElementById('dailyUpkeepCost').textContent = fmt(s.workers * 30) + ' ₽';
@@ -404,21 +394,58 @@ function checkEnergyAndPayday() {
 
 function triggerBankruptcy() {
  showModal(`<div class="modal-icon">💀</div><h2>Банкротство!</h2>
-  <div class="modal-text">Компания не выдержала долгов и была ликвидирована.<br><br>
-  Ваш прогресс сброшен. Вы начинаете заново как обычный бригадир.</div>`, 'Начать заново');
- 
- // Сброс (сохраняем только имя и Stars/донат)
+  <div class="modal-text">Компания не выдержала долгов и была ликвидирована.<br><br>Ваш прогресс сброшен. Вы начинаете заново как обычный бригадир.</div>`, 'Начать заново');
  s = { ...defaults, companyName: s.companyName };
  save(); render();
 }
 
-function buyEnergy() {
- showModal(`<div class="modal-icon">⚡</div><h2>Купить энергию</h2>
-  <div class="modal-text">Восстановить 50 энергии за 15 ⭐ Telegram Stars?<br><br>(Платежи подключаются)</div>`, 'Купить за 15 ⭐');
- // В будущем здесь вызов API для оплаты
+// Покупка энергии за Stars
+async function buyEnergy() {
+  showModal(`<div class="modal-icon">⚡</div><h2>Покупка энергии</h2><div class="modal-text">Создаём счёт...</div>`, 'Отмена');
+
+  try {
+    const res = await fetch(API_URL + '/api/pay/create-invoice', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData, type: 'energy' })
+    });
+    
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Ошибка сервера');
+
+    tg.openInvoice(data.link, (status) => {
+      if (status === 'paid') {
+        toast('✅ Оплата прошла! Энергия восстановлена.');
+        setTimeout(() => initCloud().then(render), 1500); 
+      } else if (status === 'cancelled') {
+        toast('Оплата отменена');
+      } else if (status === 'failed') {
+        toast('❌ Ошибка платежа');
+      }
+    });
+  } catch(e) { toast('Ошибка: ' + e.message); }
 }
 
-// === ОСНОВНАЯ ЛОГИКА ===
+// Покупка VIP за Stars
+async function buyVip() {
+  showModal(`<div class="modal-icon">💎</div><h2>VIP-подписка</h2><div class="modal-text">Создаём счёт...</div>`, 'Отмена');
+
+  try {
+    const res = await fetch(API_URL + '/api/pay/create-invoice', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData, type: 'vip' })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+
+    tg.openInvoice(data.link, (status) => {
+      if (status === 'paid') {
+        toast('👑 VIP активирован на 30 дней!');
+        setTimeout(() => initCloud().then(render), 1500);
+      }
+    });
+  } catch(e) { toast('Ошибка: ' + e.message); }
+}
+
 function updateMarket(){
  const today = new Date().toDateString();
  if(s.lastMarketUpdate === today) return;
@@ -506,7 +533,6 @@ async function doWork(){
 
  if(!spend(totalCost, 'Работа на объекте')){ isWorking = false; render(); return; }
  
- // Тратим энергию и ресурсы
  s.energy -= 5;
  s.materials -= 3;
  s.fuel -= 1;
@@ -688,7 +714,7 @@ function render(){
  renderTenders();
  renderRivals();
  renderMap();
- checkEnergyAndPayday(); // Обновляем энергию и проверяем зп
+ checkEnergyAndPayday();
 
  const today = new Date().toDateString();
  document.getElementById('dailyClaimBtn').disabled = (s.dailyClaimDate===today);
@@ -998,7 +1024,6 @@ document.getElementById('insureBtn').onclick = ()=>{
  render(); save();
 };
 
-// === ЧАТ (МОДАЛКА) ===
 function toggleChat() {
  const overlay = document.getElementById('modalOverlay');
  if (overlay.classList.contains('show') && document.getElementById('chatMessages')) {
@@ -1066,9 +1091,6 @@ document.getElementById('notifyToggleBtn').onclick = async ()=>{
  } catch(e){ toast('Ошибка'); }
 };
 
-// ======================================================
-// 3D ДВИЖОК (Three.js)
-// ======================================================
 class Scene3D {
  constructor() {
   this.canvas = document.getElementById('webgl-canvas');
@@ -1280,7 +1302,6 @@ class Scene3D {
 
 window.scene3d = new Scene3D();
 
-// === СТАРТ ===
 let cloudEnabled = false;
 async function initCloud(){
  if(!initData){ document.getElementById('cloudStatus').textContent = 'Нет Telegram'; return; }
@@ -1304,7 +1325,6 @@ function save(){
  }
 }
 
-// Восстановление энергии в фоне (каждую минуту)
 setInterval(() => {
  checkEnergyAndPayday();
  if (s.energy < 100) render();

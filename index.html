@@ -73,6 +73,19 @@ button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel
 .visual-yard[data-phase="7"] .visual-roof{opacity:1;bottom:127px}
 .visual-yard[data-phase="8"] .visual-building{height:92px}
 @media(max-width:380px){.visual-steps{gap:3px}.visual-yard{height:100px}}
+.modal-overlay{position:fixed;inset:0;background:rgba(8,14,22,.85);display:flex;align-items:center;justify-content:center;z-index:1000;padding:18px;backdrop-filter:blur(6px)}
+.modal-overlay[hidden]{display:none}
+.modal{background:var(--panel);border:1px solid #3b5064;border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;animation:mIn .25s ease}
+@keyframes mIn{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h2{margin:0 0 8px;font-size:20px;text-align:center}
+.modal-icon{font-size:54px;text-align:center;margin-bottom:6px;line-height:1}
+.modal-text{text-align:center;color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:12px}
+.modal-reward{text-align:center;font-size:26px;font-weight:900;color:var(--gold);margin:12px 0}
+.streak-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:14px 0}
+.streak-day{background:var(--panel2);border:1px solid #3b5064;border-radius:9px;padding:8px 3px;text-align:center;font-size:10px;color:var(--muted)}
+.streak-day.done{background:#2e4939;border-color:#57d69a;color:var(--text)}
+.streak-day.today{background:#3a2f1a;border-color:var(--gold);color:var(--text)}
+.streak-day .n{display:block;font-weight:900;font-size:13px;margin-top:3px;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -97,7 +110,6 @@ button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel
   <div class="crane"></div><div class="site"></div>
   <div class="site-label" id="sceneLabel">УЧАСТОК №1 · ПОДГОТОВКА</div>
  </div>
-
  <section class="work-visual" aria-label="Визуализация строительных работ">
   <div class="work-visual-head"><strong>👷 Ход строительства</strong><span class="phase-pill" id="visualPhase">Подготовка основания</span></div>
   <div class="visual-yard" id="visualYard" data-phase="0">
@@ -148,9 +160,20 @@ button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel
    <div class="upgrade"><small>РАБОЧИЕ</small><b id="workerCount">3 человека</b><small>Производительность бригады</small></div>
    <div class="upgrade"><small>ВЫПОЛНЕНО ПОДРЯДОВ</small><b id="contractsDone">0</b><small>Контрактная история</small></div>
   </div>
+  <div class="card" style="margin-top:12px">
+   <h3 style="font-size:14px;margin:0 0 6px">📅 Ежедневный вход</h3>
+   <p class="muted" style="font-size:11px;line-height:1.5;margin-bottom:8px">Серия: <b id="dailyStreakLabel">0 дней</b>. Заходи каждый день — награда растёт.</p>
+   <button class="secondary" id="dailyClaimBtn">Забрать награду</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+   <h3 style="font-size:14px;margin:0 0 6px">🔔 Уведомления</h3>
+   <p class="muted" style="font-size:11px;line-height:1.5;margin-bottom:8px">Бот напомнит, когда офлайн-доход полный или пора забрать ежедневную награду.</p>
+   <button class="secondary" id="notifyToggleBtn">🔕 Отключить напоминания</button>
+   <button class="secondary" id="notifyRemindBtn" style="margin-top:6px">⏰ Напомнить через 4 часа</button>
+  </div>
  </section>
  <section class="card" id="upgrades" hidden>
-  <h2>🚜 Развитие компании</h2><p class="muted">Покупай улучшения и технику или арендуй её под отдельный объект. Собственная техника выгоднее при долгой игре.</p>
+  <h2>🚜 Развитие компании</h2><p class="muted">Покупай улучшения и технику или арендуй её под отдельный объект.</p>
   <div class="grid">
    <div class="upgrade"><div>👷</div><b>Дополнительная бригада</b><small>Работа приносит +5% за нажатие</small><button id="crewBtn">Нанять · 900 ₽</button></div>
    <div class="upgrade"><div>🚚</div><b>Бетономешалка</b><small>Работа приносит +5% за нажатие</small><button id="mixerBtn">Купить · 1 400 ₽</button></div>
@@ -182,14 +205,19 @@ button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel
  </section>
  <section class="card" id="shop" hidden>
   <h2>⭐ Магазин Stars</h2>
-  <p class="muted">Здесь будут игровые наборы за Telegram Stars. Пока это демонстрационный экран — реальные платежи подключим после публикации Mini App и настройки бота.</p>
+  <p class="muted">Здесь будут игровые наборы за Telegram Stars. Пока это демонстрационный экран.</p>
   <div class="upgrade"><b>Стартовый набор</b><small>Игровая валюта и ускорение строительства</small><button disabled>⭐ 25 Stars · скоро</button></div>
   <div class="upgrade" style="margin-top:9px"><b>Набор застройщика</b><small>Большой запас игровой валюты и техника</small><button disabled>⭐ 75 Stars · скоро</button></div>
  </section>
  <div class="notice">
-  Версия 0.7.1 · игровая экономика.
+  Версия 0.8 · офлайн-доход, ежедневный вход, уведомления.
   <span id="cloudStatus">Загрузка сохранения...</span>
-  Покупки за Stars пока не активны.
+ </div>
+</div>
+<div class="modal-overlay" id="modalOverlay" hidden>
+ <div class="modal">
+  <div id="modalBody"></div>
+  <button id="modalBtn">Ок</button>
  </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -205,68 +233,32 @@ const initData = tg?.initData || '';
 
 const defaults = {
  companyName:'Моя строительная компания',
- cash:2500,
- rep:0,
- progress:0,
- stage:0,
- workers:3,
- power:10,
- crew:false,
- mixer:false,
- crane:false,
- foreman:false,
- rentedCrane:false,
- completed:0,
- quality:100,
- safety:100,
- floors:0,
- siteEvent:0,
- contractsDone:0,
- contractsTaken:[],
- projectType:'residential'
+ cash:2500, rep:0, progress:0, stage:0, workers:3, power:10,
+ crew:false, mixer:false, crane:false, foreman:false, rentedCrane:false,
+ completed:0, quality:100, safety:100, floors:0, siteEvent:0,
+ contractsDone:0, contractsTaken:[], projectType:'residential'
 };
 
 const economyDefaults = {
- debt: 0,
- creditScore: 100,
- creditCount: 0,
- missedPayments: 0,
- workActions: 0,
- marketFactor: 1,
- marketEvent: 'Обычная рыночная ситуация',
- marketEventLeft: 0,
- warehouse: false,
- supplyDepartment: false,
- financeDepartment: false,
- totalRevenue: 0,
- totalExpenses: 0,
- totalInterest: 0,
- totalProfit: 0,
- bankruptcyCount: 0,
- restructuringUsed: false,
- economyHistory: [],
- activeContract: null
+ debt:0, creditScore:100, creditCount:0, missedPayments:0, workActions:0,
+ marketFactor:1, marketEvent:'Обычная рыночная ситуация', marketEventLeft:0,
+ warehouse:false, supplyDepartment:false, financeDepartment:false,
+ totalRevenue:0, totalExpenses:0, totalInterest:0, totalProfit:0,
+ bankruptcyCount:0, restructuringUsed:false, economyHistory:[], activeContract:null
 };
 
-// ======================================================
-// ЗАГРУЗКА + НОРМАЛИЗАЦИЯ СОХРАНЕНИЯ
-// ======================================================
+const engagementDefaults = {
+ lastSessionEnd:null, dailyClaimDate:null, dailyStreak:0,
+ notificationsEnabled:true, offlineCapHours:8
+};
 
 function normalizeSave(raw){
  const src = (raw && typeof raw === 'object') ? raw : {};
-
- const merged = {
-  ...defaults,
-  ...economyDefaults,
-  ...src
- };
+ const merged = { ...defaults, ...economyDefaults, ...engagementDefaults, ...src };
 
  if(!Array.isArray(merged.contractsTaken)) merged.contractsTaken = [];
  if(!Array.isArray(merged.economyHistory)) merged.economyHistory = [];
-
- if(!['residential','office','industrial'].includes(merged.projectType)){
-  merged.projectType = 'residential';
- }
+ if(!['residential','office','industrial'].includes(merged.projectType)) merged.projectType = 'residential';
 
  const num = (v, def, min, max) => {
   let n = Number(v);
@@ -288,7 +280,6 @@ function normalizeSave(raw){
  merged.siteEvent = num(merged.siteEvent, 0, 0);
  merged.completed = num(merged.completed, 0, 0);
  merged.contractsDone = num(merged.contractsDone, 0, 0);
-
  merged.debt = num(merged.debt, 0, 0);
  merged.creditScore = num(merged.creditScore, 100, 0, 100);
  merged.creditCount = num(merged.creditCount, 0, 0);
@@ -302,219 +293,196 @@ function normalizeSave(raw){
  merged.totalInterest = num(merged.totalInterest, 0);
  merged.totalProfit = num(merged.totalProfit, 0);
  merged.bankruptcyCount = num(merged.bankruptcyCount, 0, 0);
+ merged.dailyStreak = num(merged.dailyStreak, 0, 0, 7);
+ merged.offlineCapHours = num(merged.offlineCapHours, 8, 1, 24);
 
- ['crew','mixer','crane','foreman','rentedCrane','warehouse','supplyDepartment','financeDepartment','restructuringUsed'].forEach(k=>{
+ ['crew','mixer','crane','foreman','rentedCrane','warehouse','supplyDepartment','financeDepartment','restructuringUsed','notificationsEnabled'].forEach(k=>{
   merged[k] = Boolean(merged[k]);
  });
 
  merged.activeContract = merged.activeContract || null;
+ merged.dailyClaimDate = typeof merged.dailyClaimDate === 'string' ? merged.dailyClaimDate : null;
+ merged.lastSessionEnd = Number(merged.lastSessionEnd) || null;
  merged.companyName = String(merged.companyName || 'Моя строительная компания').slice(0, 40) || 'Моя строительная компания';
 
  return merged;
 }
 
 let s;
-try{
+try {
  const savedLocal = JSON.parse(localStorage.getItem('stroymagnat_save') || 'null');
  s = normalizeSave(savedLocal);
-}catch(e){
+} catch(e){
  s = normalizeSave(null);
 }
 
 const stages = ['Фундамент','Монолитный каркас','Кладка стен','Кровля и фасад','Сдача объекта'];
 const costs = [0, 700, 1100, 1500, 2000];
 const projectTypes = {
- residential:{ name:'Жилой дом «Старт»',        floors:12, cost:8000,  revenue:12000, label:'ЖИЛОЙ ДОМ' },
- office:     { name:'Бизнес-центр «Вектор»',    floors:18, cost:14500, revenue:22500, label:'БИЗНЕС-ЦЕНТР' },
- industrial: { name:'Промышленный корпус «Север»', floors:1, cost:10500, revenue:18000, label:'ПРОМЫШЛЕННЫЙ ОБЪЕКТ' }
+ residential:{ name:'Жилой дом «Старт»', floors:12, cost:8000, revenue:12000 },
+ office:     { name:'Бизнес-центр «Вектор»', floors:18, cost:14500, revenue:22500 },
+ industrial: { name:'Промышленный корпус «Север»', floors:1, cost:10500, revenue:18000 }
 };
 function project(){ return projectTypes[s.projectType] || projectTypes.residential; }
-
-// Экономические коэффициенты проекта: жилой = базовая точка
-const RES_BASE_COST = projectTypes.residential.cost;
-const RES_BASE_REVENUE = projectTypes.residential.revenue;
-function costScale(){ return project().cost / RES_BASE_COST; }
-function revenueScale(){ return project().revenue / RES_BASE_REVENUE; }
-function stageCostAt(idx){ return Math.round((costs[idx] || 0) * costScale()); }
-function stageIncomeAt(idx){ return Math.round(([600,900,1200,1500][idx] || 0) * revenueScale()); }
-function finalPayoutBase(bonus){ return Math.round((6500 + bonus) * revenueScale()); }
+function costScale(){ return project().cost / projectTypes.residential.cost; }
+function revenueScale(){ return project().revenue / projectTypes.residential.revenue; }
+function stageCostAt(i){ return Math.round((costs[i]||0) * costScale()); }
+function stageIncomeAt(i){ return Math.round(([600,900,1200,1500][i]||0) * revenueScale()); }
+function finalPayout(bonus){ return Math.round((6500+bonus) * revenueScale()); }
 
 const fmt = n => Math.floor(n).toLocaleString('ru-RU');
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',1900)}
+function toast(t){
+ const el = document.getElementById('toast');
+ el.textContent = t; el.style.display = 'block';
+ clearTimeout(window.toastTimer);
+ window.toastTimer = setTimeout(()=>el.style.display='none', 1900);
+}
 
 // ======================================================
 // ОБЛАКО
 // ======================================================
 
-let cloudReady = false;
-let cloudEnabled = false;
-let cloudTimer = null;
-let cloudSaving = false;
-let cloudSaveAgain = false;
+let cloudReady = false, cloudEnabled = false;
+let cloudTimer = null, cloudSaving = false, cloudSaveAgain = false;
 
 function cloudStatus(text){
- const el=document.getElementById('cloudStatus');
- if(el)el.textContent=text;
+ const el = document.getElementById('cloudStatus');
+ if(el) el.textContent = text;
 }
 
-async function cloudRequest(path,data={}){
- const response=await fetch(API_URL+path,{
+async function cloudRequest(path, data={}){
+ const response = await fetch(API_URL+path, {
   method:'POST',
   headers:{'Content-Type':'application/json'},
   body:JSON.stringify({ initData, ...data })
  });
- const raw=await response.text();
+ const raw = await response.text();
  let result;
- try{ result=JSON.parse(raw); }catch(error){ throw new Error('Сервер вернул некорректный ответ: '+raw.slice(0,120)); }
- if(!response.ok||!result.ok){ throw new Error(result.error||('Ошибка сервера HTTP '+response.status)); }
+ try { result = JSON.parse(raw); }
+ catch(e){ throw new Error('Сервер вернул некорректный ответ'); }
+ if(!response.ok || !result.ok){
+  throw new Error(result.error || ('HTTP '+response.status));
+ }
  return result;
 }
 
 function scheduleCloudSave(){
  clearTimeout(cloudTimer);
- cloudTimer=setTimeout(pushCloudSave,700);
+ cloudTimer = setTimeout(pushCloudSave, 700);
 }
 
 async function pushCloudSave(){
- if(!cloudEnabled||!cloudReady) return;
- if(cloudSaving){ cloudSaveAgain=true; return; }
- cloudSaving=true;
- try{
-  await cloudRequest('/api/save',{ saveData:s });
+ if(!cloudEnabled || !cloudReady) return;
+ if(cloudSaving){ cloudSaveAgain = true; return; }
+ cloudSaving = true;
+ try {
+  await cloudRequest('/api/save', { saveData:s });
   cloudStatus('☁️ Прогресс сохранён в облаке.');
- }catch(error){
-  console.error('Cloud save error:',error);
-  cloudStatus('⚠️ Ошибка облака: '+(error.message||'неизвестная ошибка'));
- }finally{
-  cloudSaving=false;
-  if(cloudSaveAgain){ cloudSaveAgain=false; scheduleCloudSave(); }
+ } catch(e){
+  console.error('Cloud save error:', e);
+  cloudStatus('⚠️ Ошибка облака: '+(e.message||'неизвестная'));
+ } finally {
+  cloudSaving = false;
+  if(cloudSaveAgain){ cloudSaveAgain = false; scheduleCloudSave(); }
  }
 }
 
 function save(){
- localStorage.setItem('stroymagnat_save',JSON.stringify(s));
- if(cloudEnabled&&cloudReady) scheduleCloudSave();
+ try { localStorage.setItem('stroymagnat_save', JSON.stringify(s)); } catch(e){}
+ if(cloudEnabled && cloudReady) scheduleCloudSave();
 }
 
 async function initCloudSave(){
  if(tg){ tg.ready(); tg.expand(); }
-
  if(!initData){
   cloudStatus('⚠️ Нет авторизации Telegram. Открой игру через бота.');
   render();
   return;
  }
-
- cloudStatus('☁️ Проверяем облачное сохранение...');
- try{
-  const result=await cloudRequest('/api/load');
-
+ cloudStatus('☁️ Загружаем облачное сохранение...');
+ try {
+  const result = await cloudRequest('/api/load');
   if(result.save && typeof result.save === 'object'){
    s = normalizeSave(result.save);
    localStorage.setItem('stroymagnat_save', JSON.stringify(s));
    cloudStatus('☁️ Облачный прогресс загружен.');
-  }else{
-   cloudStatus('☁️ Переносим старый прогресс в облако...');
-   // s уже нормализован при старте, оставляем как есть
+  } else {
+   cloudStatus('☁️ Создаём облачное сохранение...');
   }
-
   cloudEnabled = true;
   cloudReady = true;
   render();
   save();
- }catch(error){
-  console.error('Cloud load error:',error);
+ } catch(e){
+  console.error('Cloud load error:', e);
   cloudEnabled = false;
   cloudReady = false;
-  cloudStatus('⚠️ Ошибка облака: '+(error.message||'неизвестная ошибка'));
+  cloudStatus('⚠️ Ошибка облака: '+(e.message||'неизвестная'));
   render();
  }
 }
 
 // ======================================================
-// ЭКОНОМИЧЕСКИЕ ХЕЛПЕРЫ
+// ЭКОНОМИКА
 // ======================================================
 
-function econMoney(value){ return fmt(Math.round(Number(value)||0))+' ₽'; }
+function econMoney(v){ return fmt(Math.round(Number(v)||0))+' ₽'; }
 
-function econLog(title,amount,type){
- amount=Math.round(Number(amount)||0);
+function econLog(title, amount, type){
+ amount = Math.round(Number(amount)||0);
  if(!amount) return;
-
  if(!Array.isArray(s.economyHistory)) s.economyHistory = [];
- s.economyHistory.unshift({
-  title, amount, type,
-  date:new Date().toLocaleString('ru-RU')
- });
- s.economyHistory = s.economyHistory.slice(0,40);
-
- if(type==='income'){
-  s.totalRevenue += amount;
-  s.totalProfit += amount;
- }else if(type==='expense'){
-  s.totalExpenses += amount;
-  s.totalProfit -= amount;
- }else if(type==='interest'){
-  s.totalInterest += amount;
-  s.totalExpenses += amount;
-  s.totalProfit -= amount;
- }
-
+ s.economyHistory.unshift({ title, amount, type, date: new Date().toLocaleString('ru-RU') });
+ s.economyHistory = s.economyHistory.slice(0, 40);
+ if(type==='income'){ s.totalRevenue+=amount; s.totalProfit+=amount; }
+ else if(type==='expense'){ s.totalExpenses+=amount; s.totalProfit-=amount; }
+ else if(type==='interest'){ s.totalInterest+=amount; s.totalExpenses+=amount; s.totalProfit-=amount; }
  save();
 }
 
-// Обязательный расход (материалы, этапы): при нехватке — финансовый риск
-function econCharge(amount,title){
- amount=Math.max(0,Math.round(amount));
+function econCharge(amount, title){
+ amount = Math.max(0, Math.round(amount));
  if(s.cash < amount){
   s.missedPayments++;
-  s.creditScore=Math.max(0,s.creditScore-2);
+  s.creditScore = Math.max(0, s.creditScore-2);
   toast('Не хватает денег! Финансовые трудности компании.');
   save();
-  renderEconomy();
+  if(typeof renderEconomy === 'function') renderEconomy();
   return false;
  }
  s.cash -= amount;
- econLog(title,amount,'expense');
+ econLog(title, amount, 'expense');
  return true;
 }
 
-// Добровольная покупка: при нехватке — просто "недостаточно средств"
-function econPurchase(amount,title){
- amount=Math.max(0,Math.round(amount));
- if(s.cash < amount){
-  toast('Недостаточно средств');
-  return false;
- }
+function econPurchase(amount, title){
+ amount = Math.max(0, Math.round(amount));
+ if(s.cash < amount){ toast('Недостаточно средств'); return false; }
  s.cash -= amount;
- econLog(title,amount,'expense');
+ econLog(title, amount, 'expense');
  return true;
 }
 
-function econIncome(amount,title){
- amount=Math.max(0,Math.round(amount));
+function econIncome(amount, title){
+ amount = Math.max(0, Math.round(amount));
  s.cash += amount;
- econLog(title,amount,'income');
+ econLog(title, amount, 'income');
 }
-
-// ======================================================
-// РЫНОК
-// ======================================================
 
 const marketEvents = [
- { name:'Подорожание бетона', factor:1.2, text:'Бетон подорожал на 20%. Строительные расходы выросли.' },
- { name:'Дефицит арматуры', factor:1.25, text:'Арматура подорожала на 25%. Снабжение стало дороже.' },
- { name:'Стабилизация рынка', factor:0.9, text:'Поставщики снизили цены. Расходы уменьшились на 10%.' },
- { name:'Выгодные поставки', factor:0.8, text:'Удалось найти выгодного поставщика. Материалы дешевле на 20%.' },
- { name:'Рост стоимости доставки', factor:1.15, text:'Логистика подорожала на 15%.' }
+ { name:'Подорожание бетона', factor:1.2 },
+ { name:'Дефицит арматуры', factor:1.25 },
+ { name:'Стабилизация рынка', factor:0.9 },
+ { name:'Выгодные поставки', factor:0.8 },
+ { name:'Рост стоимости доставки', factor:1.15 }
 ];
 
 function econNewMarketEvent(){
- const event = marketEvents[Math.floor(Math.random()*marketEvents.length)];
- s.marketEvent = event.name;
- s.marketFactor = event.factor;
+ const ev = marketEvents[Math.floor(Math.random()*marketEvents.length)];
+ s.marketEvent = ev.name;
+ s.marketFactor = ev.factor;
  s.marketEventLeft = 8;
- toast('📊 Рынок: '+event.name);
+ toast('📊 Рынок: '+ev.name);
 }
 
 function econWorkCost(){
@@ -526,26 +494,18 @@ function econWorkCost(){
 
 function econWorkInterest(){
  s.workActions++;
-
- if(s.marketEventLeft>0){
+ if(s.marketEventLeft > 0){
   s.marketEventLeft--;
-  if(s.marketEventLeft===0){
-   s.marketFactor=1;
-   s.marketEvent='Обычная рыночная ситуация';
-  }
+  if(s.marketEventLeft === 0){ s.marketFactor=1; s.marketEvent='Обычная рыночная ситуация'; }
  }
-
  if(s.workActions%10===0 && s.debt>0){
   const rate = s.financeDepartment ? 0.005 : 0.01;
-  const interest = Math.max(1, Math.round(s.debt * rate));
+  const interest = Math.max(1, Math.round(s.debt*rate));
   s.debt += interest;
   econLog('Проценты по кредиту', interest, 'interest');
   toast('🏦 Начислены проценты: '+econMoney(interest));
  }
-
- if(s.workActions%12===0){
-  econNewMarketEvent();
- }
+ if(s.workActions%12===0) econNewMarketEvent();
 }
 
 // ======================================================
@@ -566,31 +526,29 @@ function updateVisual(){
  const caption = document.getElementById('visualCaption');
  const steps = [...document.querySelectorAll('.visual-step')];
  yard.className = 'visual-yard ' + s.projectType;
- let phase = 0, label = visualPhases[0].name, desc = visualPhases[0].caption, step = 0;
+ let phase=0, label=visualPhases[0].name, desc=visualPhases[0].caption, step=0;
  if(s.stage===0){
-  step = Math.min(4, Math.floor(s.progress/20));
-  phase = step;
-  label = visualPhases[step].name;
-  desc = visualPhases[step].caption;
- }else if(s.stage===1){
-  phase = 5; step = 4; label = 'Монолитный каркас';
+  step=Math.min(4, Math.floor(s.progress/20));
+  phase=step; label=visualPhases[step].name; desc=visualPhases[step].caption;
+ } else if(s.stage===1){
+  phase=5; step=4; label='Монолитный каркас';
   const f = s.projectType==='industrial'
-   ? 'монтаж каркаса и конструкций широкопролётного корпуса'
-   : `возведение монолитного каркаса: ${Math.max(0,Math.floor(s.progress/100*project().floors))} из ${project().floors} этажей`;
-  desc = f + '. Установка опалубки, армирование, бетонирование и контроль прочности выполняются по захваткам.';
-  if(s.progress>=100) phase = 6;
- }else if(s.stage===2){
-  phase = 6; step = 4; label = 'Кладка и перегородки';
-  desc = 'Заполнение каркаса наружными стенами, кладка перегородок, устройство проёмов и подготовка под инженерные системы.';
- }else if(s.stage===3){
-  phase = 7; step = 4; label = 'Кровля и фасад';
-  desc = 'Устройство кровельного пирога, утепление, монтаж фасадной системы и заполнение оконных проёмов.';
- }else{
-  phase = 8; step = 4; label = 'Приёмка и сдача';
-  desc = 'Проверка качества, устранение замечаний, исполнительная документация и итоговая приёмка объекта.';
+   ? 'Монтаж каркаса и конструкций широкопролётного корпуса'
+   : `Возведение монолитного каркаса: ${Math.max(0,Math.floor(s.progress/100*project().floors))} из ${project().floors} этажей`;
+  desc = f + '. Установка опалубки, армирование, бетонирование.';
+  if(s.progress>=100) phase=6;
+ } else if(s.stage===2){
+  phase=6; step=4; label='Кладка и перегородки';
+  desc='Заполнение каркаса наружными стенами, кладка перегородок, устройство проёмов.';
+ } else if(s.stage===3){
+  phase=7; step=4; label='Кровля и фасад';
+  desc='Устройство кровельного пирога, утепление, монтаж фасадной системы.';
+ } else {
+  phase=8; step=4; label='Приёмка и сдача';
+  desc='Проверка качества, устранение замечаний, итоговая приёмка объекта.';
  }
- if(s.stage===0 && s.progress===100){ phase=4; label='Бетон набирает прочность'; desc='Этап завершён. Бетон выдержан, можно переходить к следующему циклу работ.'; }
- if(s.stage===1 && s.progress===100){ phase=6; label='Каркас готов'; desc='Монолитный каркас завершён. Далее — кладка стен и перегородок.'; }
+ if(s.stage===0 && s.progress===100){ phase=4; label='Бетон набирает прочность'; desc='Этап завершён, можно переходить дальше.'; }
+ if(s.stage===1 && s.progress===100){ phase=6; label='Каркас готов'; desc='Монолитный каркас завершён. Далее — кладка стен.'; }
  yard.dataset.phase = String(phase);
  phaseLabel.textContent = label;
  caption.textContent = desc;
@@ -598,7 +556,7 @@ function updateVisual(){
 }
 
 // ======================================================
-// ОСНОВНОЙ РЕНДЕР
+// ГЛАВНЫЙ РЕНДЕР
 // ======================================================
 
 function render(){
@@ -610,21 +568,20 @@ function render(){
  document.getElementById('stage').textContent = stages[s.stage];
  document.getElementById('workers').textContent = 'Бригада: '+s.workers+' чел.';
  document.getElementById('workerCount').textContent = s.workers+' человек';
- const companyNameDisplay = document.getElementById('companyNameDisplay');
- if(companyNameDisplay) companyNameDisplay.textContent = s.companyName || 'Моя строительная компания';
+ const cnd = document.getElementById('companyNameDisplay');
+ if(cnd) cnd.textContent = s.companyName;
  document.getElementById('quality').textContent = s.quality+'%';
  document.getElementById('safety').textContent = s.safety+'%';
 
  const maxFloors = project().floors;
- const shownFloors = s.projectType==='industrial'
-  ? (s.stage>=2 ? 1 : 0)
+ const shown = s.projectType==='industrial'
+  ? (s.stage>=2?1:0)
   : (s.stage>1 ? maxFloors : (s.stage===1 ? Math.floor(s.progress/100*maxFloors) : 0));
- s.floors = shownFloors;
-
+ s.floors = shown;
  document.getElementById('floorCounter').textContent = s.projectType==='industrial'
-  ? 'Корпус: '+(shownFloors?'готов':'в работе')
-  : 'Этажи: '+shownFloors+'/'+maxFloors;
- document.getElementById('floorProgress').style.width = (shownFloors/maxFloors*100)+'%';
+  ? 'Корпус: '+(shown?'готов':'в работе')
+  : 'Этажи: '+shown+'/'+maxFloors;
+ document.getElementById('floorProgress').style.width = (shown/maxFloors*100)+'%';
  document.getElementById('constructionScene').className = 'scene '+s.projectType;
 
  document.querySelectorAll('.projectChoice').forEach(el=>{
@@ -633,44 +590,94 @@ function render(){
 
  document.getElementById('projectName').textContent = project().name;
  document.getElementById('siteStatus').textContent = s.safety<50
-  ? '⚠️ Повышенный риск на площадке'
-  : s.quality<60 ? '⚠️ Требуется контроль качества' : 'Площадка работает штатно';
+  ? '⚠️ Повышенный риск' : s.quality<60 ? '⚠️ Требуется контроль качества' : 'Площадка работает штатно';
 
  document.getElementById('mainTower').style.height = (s.projectType==='industrial'
-  ? 46
-  : (58 + Math.min(s.floors, maxFloors) * Math.min(8, 105/maxFloors)))+'px';
- document.getElementById('mainTower').style.width = s.projectType==='industrial' ? '95px' : '52px';
+  ? 46 : (58+Math.min(s.floors,maxFloors)*Math.min(8,105/maxFloors)))+'px';
+ document.getElementById('mainTower').style.width = s.projectType==='industrial'?'95px':'52px';
  document.getElementById('sceneLabel').textContent = 'УЧАСТОК №'+(1+s.completed)+' · '+(s.progress===100?'ЭТАП ЗАВЕРШЁН':'СТРОИТЕЛЬСТВО');
 
- document.getElementById('workBtn').textContent = s.progress===100 ? '✅ Этап готов' : '🔨 Выполнить работу (+'+(s.power+(s.rentedCrane?10:0))+'%)';
+ document.getElementById('workBtn').textContent = s.progress===100
+  ? '✅ Этап готов'
+  : '🔨 Выполнить работу (+'+(s.power+(s.rentedCrane?10:0))+'%)';
  document.getElementById('workBtn').disabled = s.progress===100;
- document.getElementById('startBtn').textContent = s.stage===4 ? '🏁 Сдать объект' : 'Начать следующий этап';
+ document.getElementById('startBtn').textContent = s.stage===4?'🏁 Сдать объект':'Начать следующий этап';
  document.getElementById('startBtn').disabled = s.progress!==100;
 
  for(const [id,key,cost] of [['crewBtn','crew',900],['mixerBtn','mixer',1400],['craneBtn','crane',3000],['foremanBtn','foreman',1800]]){
   const b = document.getElementById(id);
   b.disabled = s[key] || s.cash<cost;
-  b.textContent = s[key]
-   ? 'Куплено ✓'
-   : (id==='crewBtn'?'Нанять':id==='foremanBtn'?'Нанять':'Купить')+' · '+fmt(cost)+' ₽';
+  b.textContent = s[key] ? 'Куплено ✓' : (id==='crewBtn'?'Нанять':id==='foremanBtn'?'Нанять':'Купить')+' · '+fmt(cost)+' ₽';
  }
 
  renderContracts();
  updateVisual();
+ renderEngagement();
+ if(typeof renderEconomy === 'function') renderEconomy();
  save();
 }
 
+function bindClick(id, handler){
+ const el = document.getElementById(id);
+ if(el) el.onclick = handler;
+}
+
 // ======================================================
-// ПОКУПКИ (через econPurchase)
+// КНОПКИ РАБОТЫ
 // ======================================================
 
-function buy(key,cost,power,workers=0){
+document.getElementById('workBtn').onclick = ()=>{
+ if(s.progress>=100) return;
+ const expense = econWorkCost();
+ if(!econCharge(expense, 'Материалы, зарплата и производство')){ render(); return; }
+ s.progress = Math.min(100, s.progress+s.power+(s.rentedCrane?10:0));
+ econWorkInterest();
+ if(Math.random()<0.12){
+  s.siteEvent++;
+  if(Math.random()<0.5){ s.quality=Math.max(20,s.quality-5); toast('Замечание технадзора: проверь качество.'); }
+  else { s.safety=Math.max(20,s.safety-5); toast('Проверка безопасности: нарушение.'); }
+ }
+ render();
+};
+
+document.getElementById('startBtn').onclick = ()=>{
+ if(s.progress!==100) return;
+ if(s.stage<4){
+  const income = stageIncomeAt(s.stage);
+  const nextCost = stageCostAt(s.stage+1);
+  if(s.cash + income < nextCost){
+   s.missedPayments++;
+   s.creditScore = Math.max(0, s.creditScore-2);
+   toast('Не хватает средств для следующего этапа.');
+   render();
+   return;
+  }
+  econIncome(income, 'Промежуточный платёж заказчика');
+  if(nextCost>0) econCharge(nextCost, 'Затраты на следующий этап');
+  s.stage++; s.progress=0; s.rentedCrane=false;
+  toast('Получен платёж '+econMoney(income)+'. Следующий этап: '+econMoney(nextCost));
+ } else {
+  const bonus = Math.round((s.quality+s.safety)/20)*100;
+  const payout = finalPayout(bonus);
+  econIncome(payout, 'Окончательный расчёт за объект');
+  s.rep += (s.quality>=80 && s.safety>=80) ? 2 : 1;
+  s.completed++; s.stage=0; s.progress=0; s.floors=0;
+  s.quality = Math.min(100, s.quality+10);
+  s.safety = Math.min(100, s.safety+10);
+  s.missedPayments = 0;
+  s.restructuringUsed = false;
+  toast('Объект сдан! Получено '+econMoney(payout));
+ }
+ render();
+};
+
+function buy(key, cost, power, workers=0){
  if(s[key]) return;
  if(!econPurchase(cost, 'Покупка: '+key)) return;
  s[key] = true;
  s.power += power;
  s.workers += workers;
- toast('Покупка успешно оформлена');
+ toast('Покупка оформлена');
  render();
 }
 
@@ -678,26 +685,20 @@ bindClick('crewBtn', ()=>buy('crew',900,5,2));
 bindClick('mixerBtn', ()=>buy('mixer',1400,5));
 bindClick('craneBtn', ()=>buy('crane',3000,10));
 bindClick('foremanBtn', ()=>buy('foreman',1800,5));
-
 bindClick('rentCraneBtn', ()=>{
  if(s.crane){ toast('У тебя уже есть собственный кран'); return; }
- if(s.rentedCrane){ toast('Кран уже арендован для текущего объекта'); return; }
+ if(s.rentedCrane){ toast('Кран уже арендован'); return; }
  if(!econPurchase(700, 'Аренда башенного крана')) return;
  s.rentedCrane = true;
- toast('Кран арендован на текущий объект: +10% к работе');
+ toast('Кран арендован: +10% к работе');
  render();
 });
-
-function bindClick(id,handler){
- const el=document.getElementById(id);
- if(el) el.onclick=handler;
-}
 
 document.getElementById('inspectBtn').onclick = ()=>{
  if(!econPurchase(250, 'Внутренняя проверка площадки')) return;
  s.quality = Math.min(100, s.quality+12);
  s.safety = Math.min(100, s.safety+12);
- toast('Проверка пройдена: качество и безопасность улучшены');
+ toast('Проверка пройдена');
  render();
 };
 
@@ -705,8 +706,8 @@ document.getElementById('eventChoice').onclick = ()=>{
  if(!econPurchase(150, 'Усиление контроля качества')) return;
  s.quality = Math.min(100, s.quality+8);
  s.safety = Math.min(100, s.safety+4);
- document.getElementById('eventText').textContent = 'Контроль усилен. Риски на площадке снижены, заказчик доволен вниманием к качеству.';
- toast('Хорошее решение: площадка под контролем');
+ document.getElementById('eventText').textContent = 'Контроль усилен. Риски снижены.';
+ toast('Площадка под контролем');
  render();
 };
 
@@ -725,15 +726,14 @@ function renderContracts(){
   const b = document.getElementById('contract'+c.id);
   if(!b) return;
   const done = s.contractsTaken.includes(c.id);
-  b.disabled = done || s.cash<c.cost;
-  b.textContent = done
-   ? 'Выполнено ✓'
-   : (s.cash<c.cost ? 'Нужно '+fmt(c.cost)+' ₽' : 'Взять контракт · '+fmt(c.cost)+' ₽');
+  if(s.activeContract && s.activeContract.id===c.id){
+   b.disabled = false;
+   b.textContent = 'Сдать контракт · получить остаток';
+   return;
+  }
+  b.disabled = done || s.cash < c.cost;
+  b.textContent = done ? 'Выполнено ✓' : (s.cash<c.cost ? 'Нужно '+fmt(c.cost)+' ₽' : 'Взять контракт · '+fmt(c.cost)+' ₽');
  });
-
- const rank = document.getElementById('playerRank');
- if(rank) rank.textContent = '3. Твоя компания — '+s.rep+' ★';
-
  const cd = document.getElementById('contractsDone');
  if(cd) cd.textContent = s.contractsDone;
 }
@@ -743,93 +743,27 @@ contractData.forEach(c=>{
  if(!b) return;
  b.onclick = ()=>{
   if(s.contractsTaken.includes(c.id)) return;
-
-  // Шаг 1: заключение
   if(!s.activeContract){
-   if(s.cash < c.cost){ toast('Не хватает денег для начала контракта.'); return; }
-   const advance = Math.round(c.reward * 0.35);
-   if(!econCharge(c.cost, 'Начальные расходы по '+c.label)) return;
+   if(s.cash < c.cost){ toast('Не хватает денег'); return; }
+   const advance = Math.round(c.reward*0.35);
+   if(!econCharge(c.cost, 'Начальные расходы: '+c.label)) return;
    econIncome(advance, 'Аванс заказчика: '+c.label);
    s.activeContract = { id:c.id, label:c.label, reward:c.reward, cost:c.cost, advance };
    toast('Контракт заключён. Аванс получен.');
    render();
    return;
   }
-
-  // Шаг 2: сдача
-  if(s.activeContract.id !== c.id){ toast('Сначала заверши текущий контракт.'); return; }
+  if(s.activeContract.id !== c.id){ toast('Сначала заверши текущий контракт'); return; }
   const remaining = c.reward - s.activeContract.advance;
   econIncome(remaining, 'Окончательный расчёт: '+c.label);
   s.rep += c.rep;
   s.contractsTaken.push(c.id);
   s.contractsDone++;
   s.activeContract = null;
-  toast(c.label+' сдан! Контракт завершён.');
+  toast(c.label+' сдан!');
   render();
  };
 });
-
-// ======================================================
-// РАБОТА И ЭТАПЫ
-// ======================================================
-
-document.getElementById('workBtn').onclick = ()=>{
- if(s.progress>=100) return;
- const expense = econWorkCost();
- if(!econCharge(expense, 'Материалы, зарплата и производство')){ render(); return; }
- s.progress = Math.min(100, s.progress + s.power + (s.rentedCrane?10:0));
- econWorkInterest();
- if(Math.random()<0.12){
-  s.siteEvent++;
-  if(Math.random()<0.5){ s.quality=Math.max(20,s.quality-5); toast('Замечание технадзора: проверь качество работ.'); }
-  else { s.safety=Math.max(20,s.safety-5); toast('Проверка безопасности: обнаружено нарушение.'); }
- }
- render();
-};
-
-document.getElementById('startBtn').onclick = ()=>{
- if(s.progress!==100) return;
-
- if(s.stage<4){
-  const income = stageIncomeAt(s.stage);
-  const nextCost = stageCostAt(s.stage+1);
-
-  if(s.cash + income < nextCost){
-   s.missedPayments++;
-   s.creditScore = Math.max(0, s.creditScore-2);
-   toast('Не хватает средств для следующего этапа.');
-   render();
-   return;
-  }
-
-  econIncome(income, 'Промежуточный платёж заказчика');
-  if(nextCost>0) econCharge(nextCost, 'Затраты на следующий этап');
-
-  s.stage++;
-  s.progress = 0;
-  s.rentedCrane = false;
-
-  toast('Получен платёж '+econMoney(income)+'. Следующий этап: '+econMoney(nextCost));
- }else{
-  const bonus = Math.round((s.quality+s.safety)/20)*100;
-  const payout = finalPayoutBase(bonus);
-
-  econIncome(payout, 'Окончательный расчёт за объект');
-
-  s.rep += (s.quality>=80 && s.safety>=80) ? 2 : 1;
-  s.completed++;
-  s.stage = 0;
-  s.progress = 0;
-  s.floors = 0;
-  s.quality = Math.min(100, s.quality+10);
-  s.safety = Math.min(100, s.safety+10);
-  s.missedPayments = 0;
-  s.restructuringUsed = false;
-
-  toast('Объект сдан! Получено '+econMoney(payout));
- }
- render();
-};
 
 // ======================================================
 // ВКЛАДКИ
@@ -838,16 +772,17 @@ document.getElementById('startBtn').onclick = ()=>{
 document.querySelectorAll('[data-tab]').forEach(b=>{
  b.onclick = ()=>{
   document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active', x===b));
-  ['company','upgrades','contracts','shop'].forEach(id=>{
+  ['company','upgrades','contracts','shop','leaderboard','chat','finance'].forEach(id=>{
    const el = document.getElementById(id);
    if(el) el.hidden = id !== b.dataset.tab;
   });
+  if(typeof window.__onTabChange === 'function') window.__onTabChange(b.dataset.tab);
  };
 });
 
 document.querySelectorAll('.projectChoice').forEach(el=>{
  el.onclick = ()=>{
-  if(s.progress!==0 || s.stage!==0){ toast('Заверши или сдай текущий объект, чтобы сменить проект'); return; }
+  if(s.progress!==0 || s.stage!==0){ toast('Заверши объект, чтобы сменить проект'); return; }
   s.projectType = el.dataset.project;
   s.floors = 0;
   toast('Выбран объект: '+project().name);
@@ -859,16 +794,16 @@ document.querySelectorAll('.projectChoice').forEach(el=>{
 // ПЕРЕИМЕНОВАНИЕ
 // ======================================================
 
-const renameCompanyBtn = document.getElementById('renameCompanyBtn');
-if(renameCompanyBtn){
- renameCompanyBtn.onclick = ()=>{
-  const name = prompt('Введи название своей строительной компании:');
+const renameBtn = document.getElementById('renameCompanyBtn');
+if(renameBtn){
+ renameBtn.onclick = ()=>{
+  const name = prompt('Название компании:');
   if(name===null) return;
   const clean = name.trim();
   if(clean.length<3){ toast('Минимум 3 символа'); return; }
   if(clean.length>40){ toast('Максимум 40 символов'); return; }
   s.companyName = clean;
-  toast('Компания переименована!');
+  toast('Компания переименована');
   render();
  };
 }
@@ -877,131 +812,53 @@ if(renameCompanyBtn){
 // РЕЙТИНГ
 // ======================================================
 
-const leaderboardStyle = document.createElement('style');
-leaderboardStyle.textContent = `
-.leaderboard-me{
- background:linear-gradient(135deg,#34485c,#243548);
- border:1px solid var(--gold);
- border-radius:13px;
- padding:14px;
- margin-bottom:12px;
-}
-.leaderboard-me strong{font-size:25px;color:var(--gold)}
-.leaderboard-row{
- background:var(--panel2);
- border:1px solid #3b5064;
- border-radius:12px;
- padding:12px;
- margin-bottom:8px;
-}
-.leaderboard-row.me{border-color:var(--gold)}
-.leaderboard-row-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.leaderboard-cash{color:var(--gold);font-weight:900;white-space:nowrap}
-.leaderboard-meta{font-size:11px;color:var(--muted);margin-top:7px}
-`;
-document.head.append(leaderboardStyle);
-
-const tabsElement = document.querySelector('.tabs');
 const leaderboardTab = document.createElement('button');
 leaderboardTab.dataset.tab = 'leaderboard';
 leaderboardTab.textContent = '🏆 Рейтинг';
-tabsElement.append(leaderboardTab);
+document.querySelector('.tabs').append(leaderboardTab);
 
 const leaderboardSection = document.createElement('section');
 leaderboardSection.className = 'card';
 leaderboardSection.id = 'leaderboard';
 leaderboardSection.hidden = true;
 leaderboardSection.innerHTML = `
- <div class="cardhead">
-  <h2>🏆 Рейтинг игроков</h2>
-  <span class="muted">Онлайн</span>
- </div>
- <div class="leaderboard-me">
-  <small class="muted">ТВОЁ МЕСТО В РЕЙТИНГЕ</small>
-  <div><strong id="myLeaderboardRank">—</strong></div>
-  <div class="muted" id="myLeaderboardInfo">Загрузка данных...</div>
- </div>
- <div class="cardhead">
-  <h2>Строительные компании</h2>
-  <span class="muted" id="leaderboardCount"></span>
- </div>
- <div id="leaderboardStatus" class="muted" style="margin:12px 0">Ожидание загрузки...</div>
+ <div class="cardhead"><h2>🏆 Рейтинг игроков</h2><span class="muted">Онлайн</span></div>
+ <div class="upgrade"><small>ТВОЁ МЕСТО</small><b id="myLeaderboardRank">—</b><div class="muted" id="myLeaderboardInfo">Загрузка...</div></div>
+ <div class="cardhead" style="margin-top:12px"><h2>Топ игроков</h2><span class="muted" id="leaderboardCount"></span></div>
+ <div id="leaderboardStatus" class="muted" style="margin:12px 0">Загрузка...</div>
  <div id="leaderboardList"></div>
- <button class="secondary" id="refreshLeaderboard">🔄 Обновить рейтинг</button>
- <p class="notice">Рейтинг обновляется по данным реальных игроков. Сортировка по капиталу компании.</p>
+ <button class="secondary" id="refreshLeaderboard">🔄 Обновить</button>
 `;
 document.getElementById('contracts').after(leaderboardSection);
 
-document.querySelectorAll('#contracts h3').forEach(el=>{
- if(el.textContent.includes('Рейтинг строительных компаний')) el.remove();
-});
-const oldRivals = document.getElementById('rivals');
-if(oldRivals) oldRivals.remove();
-
 async function loadLeaderboard(){
- const status=document.getElementById('leaderboardStatus');
- const list=document.getElementById('leaderboardList');
- const rank=document.getElementById('myLeaderboardRank');
- const rankInfo=document.getElementById('myLeaderboardInfo');
- const count=document.getElementById('leaderboardCount');
- const refresh=document.getElementById('refreshLeaderboard');
-
- if(!initData){ status.textContent='Открой игру через Telegram, чтобы увидеть онлайн-рейтинг.'; return; }
-
- status.textContent='Загружаем рейтинг игроков...';
- list.replaceChildren();
- refresh.disabled=true;
-
- try{
+ const status = document.getElementById('leaderboardStatus');
+ const list = document.getElementById('leaderboardList');
+ const rank = document.getElementById('myLeaderboardRank');
+ const info = document.getElementById('myLeaderboardInfo');
+ const count = document.getElementById('leaderboardCount');
+ const refresh = document.getElementById('refreshLeaderboard');
+ if(!initData){ status.textContent='Открой через Telegram'; return; }
+ status.textContent = 'Загрузка...'; list.replaceChildren(); refresh.disabled = true;
+ try {
   const result = await cloudRequest('/api/leaderboard');
-  if(!result||!result.ok) throw new Error('Сервер не вернул рейтинг');
-
-  if(result.myRank){
-   rank.textContent='#'+result.myRank;
-   rankInfo.textContent='Твоё место среди всех зарегистрированных игроков';
-  }else{
-   rank.textContent='—';
-   rankInfo.textContent='Сначала сохрани игровой прогресс';
-  }
-
-  const players = Array.isArray(result.players) ? result.players : [];
+  if(result.myRank){ rank.textContent = '#'+result.myRank; info.textContent = 'Твоё место'; }
+  else { rank.textContent = '—'; info.textContent = 'Ещё не в рейтинге'; }
+  const players = result.players || [];
   count.textContent = 'Игроков: '+players.length;
-
-  if(players.length===0){ status.textContent='Пока нет зарегистрированных игроков.'; return; }
-  status.textContent='Топ строительных компаний';
-
-  players.forEach(player=>{
-   const row=document.createElement('div');
-   row.className='leaderboard-row';
-   const isMe = String(player.position)===String(result.myRank);
-   if(isMe) row.classList.add('me');
-
-   const head=document.createElement('div');
-   head.className='leaderboard-row-head';
-   const name=document.createElement('b');
-   name.textContent=(player.position||'—')+'. '+(player.name||'Игрок');
-   const cash=document.createElement('span');
-   cash.className='leaderboard-cash';
-   cash.textContent=fmt(Number(player.cash)||0)+' ₽';
-   head.append(name,cash);
-
-   const company=document.createElement('div');
-   company.className='leaderboard-meta';
-   company.textContent='🏢 '+(player.company||'Новая компания');
-
-   const stats=document.createElement('div');
-   stats.className='leaderboard-meta';
-   stats.textContent='⭐ '+(Number(player.rep)||0)+' · 🏗️ Сдано объектов: '+(Number(player.completed)||0);
-
-   row.append(head,company,stats);
+  if(!players.length){ status.textContent='Пока никого нет.'; return; }
+  status.textContent = 'Топ строительных компаний';
+  players.forEach(p=>{
+   const row = document.createElement('div');
+   row.className = 'upgrade'; row.style.marginBottom = '8px';
+   row.innerHTML = `<b>${p.position}. ${p.name||'Игрок'}</b>
+    <small>🏢 ${p.company||'Новая'} · ⭐ ${p.rep||0} · 🏗️ ${p.completed||0}</small>
+    <div style="color:var(--gold);font-weight:900;margin-top:5px">${fmt(p.cash||0)} ₽</div>`;
    list.append(row);
   });
- }catch(error){
-  status.textContent='Не удалось загрузить рейтинг. Проверь подключение и попробуй обновить.';
-  console.error('Leaderboard error:',error);
- }finally{
-  refresh.disabled=false;
- }
+ } catch(e){
+  status.textContent = 'Ошибка загрузки';
+ } finally { refresh.disabled = false; }
 }
 document.getElementById('refreshLeaderboard').onclick = loadLeaderboard;
 
@@ -1009,296 +866,154 @@ document.getElementById('refreshLeaderboard').onclick = loadLeaderboard;
 // ЧАТ
 // ======================================================
 
-const chatStyle = document.createElement('style');
-chatStyle.textContent = `
-.chat-messages{background:#111e2b;border:1px solid #304357;border-radius:12px;padding:10px;height:350px;overflow-y:auto;margin:12px 0}
-.chat-message{background:#243548;border:1px solid #3b5064;border-radius:10px;padding:10px;margin-bottom:9px}
-.chat-message:last-child{margin-bottom:0}
-.chat-message-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.chat-message-name{color:var(--gold);font-weight:900;font-size:12px}
-.chat-message-time{color:var(--muted);font-size:10px}
-.chat-message-company{color:var(--muted);font-size:10px;margin-top:3px}
-.chat-message-text{font-size:13px;line-height:1.45;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
-.chat-input{display:block;width:100%;min-height:75px;resize:vertical;border-radius:12px;border:1px solid #40566c;background:#111e2b;color:var(--text);padding:12px;font:14px system-ui,sans-serif;outline:none}
-.chat-input:focus{border-color:var(--gold)}
-.chat-counter{color:var(--muted);text-align:right;font-size:10px;margin-top:5px}
-.chat-empty{color:var(--muted);text-align:center;padding:35px 10px;font-size:13px}
-`;
-document.head.append(chatStyle);
-
 const chatTab = document.createElement('button');
-chatTab.dataset.tab = 'chat';
-chatTab.textContent = '💬 Чат';
-tabsElement.append(chatTab);
+chatTab.dataset.tab = 'chat'; chatTab.textContent = '💬 Чат';
+document.querySelector('.tabs').append(chatTab);
 
 const chatSection = document.createElement('section');
-chatSection.className = 'card';
-chatSection.id = 'chat';
-chatSection.hidden = true;
+chatSection.className = 'card'; chatSection.id = 'chat'; chatSection.hidden = true;
 chatSection.innerHTML = `
- <div class="cardhead">
-  <h2>💬 Глобальный чат</h2>
-  <span class="muted">Онлайн</span>
+ <div class="cardhead"><h2>💬 Глобальный чат</h2><span class="muted" id="chatStatus">Загрузка...</span></div>
+ <div id="chatMessages" style="background:#111e2b;border:1px solid #304357;border-radius:12px;padding:10px;height:350px;overflow-y:auto;margin:12px 0">
+  <div class="muted" style="text-align:center;padding:35px 10px">Загружаем сообщения...</div>
  </div>
- <p class="muted">Общайся с другими игроками, обсуждай строительство, делись успехами.</p>
- <div class="cardhead">
-  <span class="muted" id="chatStatus">Подключение к чату...</span>
-  <span class="muted">50 последних сообщений</span>
- </div>
- <div class="chat-messages" id="chatMessages"><div class="chat-empty">Загружаем сообщения...</div></div>
- <textarea class="chat-input" id="chatInput" maxlength="300" placeholder="Напиши сообщение..."></textarea>
- <div class="chat-counter" id="chatCounter">0 / 300</div>
- <button id="sendChatBtn">📩 Отправить сообщение</button>
- <button class="secondary" id="refreshChatBtn">🔄 Обновить сообщения</button>
- <p class="notice">Не отправляй личные данные и не используй чат для спама.</p>
+ <textarea id="chatInput" maxlength="300" placeholder="Напиши сообщение..." style="display:block;width:100%;min-height:75px;resize:vertical;border-radius:12px;border:1px solid #40566c;background:#111e2b;color:var(--text);padding:12px;font:14px system-ui;outline:none"></textarea>
+ <div style="text-align:right;font-size:10px;color:var(--muted);margin-top:5px" id="chatCounter">0 / 300</div>
+ <button id="sendChatBtn">📩 Отправить</button>
+ <button class="secondary" id="refreshChatBtn">🔄 Обновить</button>
 `;
 leaderboardSection.after(chatSection);
 
-let chatPollTimer = null;
-let chatLoading = false;
-let chatSending = false;
+let chatTimer = null, chatLoading = false, chatSending = false;
 
-function formatChatTime(value){
- if(!value) return '';
- const date = new Date(value.replace(' ', 'T') + 'Z');
- if(Number.isNaN(date.getTime())) return '';
- return date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+function formatChatTime(v){
+ if(!v) return '';
+ const d = new Date(v.replace(' ','T')+'Z');
+ return isNaN(d.getTime()) ? '' : d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 }
 
 async function loadChat(){
- if(!initData){ document.getElementById('chatStatus').textContent='Открой игру через Telegram.'; return; }
- if(chatLoading) return;
+ if(!initData || chatLoading) return;
  chatLoading = true;
-
  const status = document.getElementById('chatStatus');
  const list = document.getElementById('chatMessages');
- const wasNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
-
- try{
+ const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+ try {
   const result = await cloudRequest('/api/chat/list');
-  const messages = Array.isArray(result.messages) ? result.messages : [];
+  const messages = result.messages || [];
   list.replaceChildren();
-
-  if(messages.length===0){
-   const empty = document.createElement('div');
-   empty.className = 'chat-empty';
-   empty.textContent = 'Пока сообщений нет. Начни общение первым!';
-   list.append(empty);
-  }else{
-   messages.forEach(item=>{
-    const card = document.createElement('div');
-    card.className = 'chat-message';
-
-    const top = document.createElement('div');
-    top.className = 'chat-message-top';
-    const name = document.createElement('span');
-    name.className = 'chat-message-name';
-    name.textContent = item.name || 'Игрок';
-    const time = document.createElement('span');
-    time.className = 'chat-message-time';
-    time.textContent = formatChatTime(item.createdAt);
-    top.append(name, time);
-
-    const company = document.createElement('div');
-    company.className = 'chat-message-company';
-    company.textContent = '🏢 ' + (item.company || 'Новая компания');
-
-    const message = document.createElement('div');
-    message.className = 'chat-message-text';
-    message.textContent = item.message || '';
-
-    card.append(top, company, message);
-    list.append(card);
+  if(!messages.length){
+   list.innerHTML = '<div style="text-align:center;padding:35px 10px;color:var(--muted);font-size:13px">Пока сообщений нет. Начни первым!</div>';
+  } else {
+   messages.forEach(m=>{
+    const c = document.createElement('div');
+    c.style.cssText = 'background:#243548;border:1px solid #3b5064;border-radius:10px;padding:10px;margin-bottom:9px';
+    c.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+     <b style="color:var(--gold)">${m.name||'Игрок'}</b>
+     <span style="color:var(--muted)">${formatChatTime(m.createdAt)}</span></div>
+     <div style="font-size:10px;color:var(--muted);margin-bottom:5px">🏢 ${m.company||'Новая'}</div>
+     <div style="font-size:13px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere">${m.message||''}</div>`;
+    list.append(c);
    });
   }
-
-  status.textContent = '🟢 Чат подключён · '+messages.length+' сообщений';
-  if(wasNearBottom) list.scrollTop = list.scrollHeight;
- }catch(error){
-  status.textContent = '⚠️ Не удалось загрузить чат';
-  console.error('Chat load error:',error);
- }finally{
-  chatLoading = false;
- }
+  status.textContent = '🟢 Чат · '+messages.length;
+  if(nearBottom) list.scrollTop = list.scrollHeight;
+ } catch(e){ status.textContent = '⚠️ Ошибка чата'; }
+ finally { chatLoading = false; }
 }
 
 async function sendChatMessage(){
  if(chatSending) return;
  const input = document.getElementById('chatInput');
- const button = document.getElementById('sendChatBtn');
- const message = input.value.trim();
-
- if(!message){ toast('Напиши сообщение'); return; }
- if(!initData){ toast('Открой игру через Telegram'); return; }
- if(message.length>300){ toast('Максимум 300 символов'); return; }
-
- chatSending = true;
- button.disabled = true;
- button.textContent = 'Отправляем...';
-
- try{
-  await cloudRequest('/api/chat/send',{ message });
-  input.value = '';
-  document.getElementById('chatCounter').textContent = '0 / 300';
-  toast('Сообщение отправлено!');
-  await loadChat();
- }catch(error){
-  toast(error.message || 'Не удалось отправить сообщение');
-  console.error('Chat send error:',error);
- }finally{
-  chatSending = false;
-  button.disabled = false;
-  button.textContent = '📩 Отправить сообщение';
- }
+ const btn = document.getElementById('sendChatBtn');
+ const msg = input.value.trim();
+ if(!msg){ toast('Напиши сообщение'); return; }
+ if(!initData){ toast('Открой через Telegram'); return; }
+ chatSending = true; btn.disabled = true; btn.textContent = 'Отправляем...';
+ try {
+  await cloudRequest('/api/chat/send', { message: msg });
+  input.value = ''; document.getElementById('chatCounter').textContent = '0 / 300';
+  toast('Отправлено'); await loadChat();
+ } catch(e){ toast(e.message||'Ошибка'); }
+ finally { chatSending = false; btn.disabled = false; btn.textContent = '📩 Отправить'; }
 }
 
+document.getElementById('sendChatBtn').onclick = sendChatMessage;
+document.getElementById('refreshChatBtn').onclick = loadChat;
 const chatInput = document.getElementById('chatInput');
 chatInput.addEventListener('input', ()=>{
  document.getElementById('chatCounter').textContent = chatInput.value.length+' / 300';
 });
-chatInput.addEventListener('keydown', event=>{
- if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChatMessage(); }
-});
-document.getElementById('sendChatBtn').onclick = sendChatMessage;
-document.getElementById('refreshChatBtn').onclick = loadChat;
 
 // ======================================================
-// ФИНАНСОВАЯ ВКЛАДКА
+// ФИНАНСЫ
 // ======================================================
 
-const economyStyle = document.createElement('style');
-economyStyle.textContent = `
-.econ-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.econ-stat{background:#243548;border:1px solid #3b5064;border-radius:12px;padding:12px;min-width:0}
-.econ-stat small{color:var(--muted);display:block;font-size:10px}
-.econ-stat b{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}
-.econ-positive{color:#57d69a}
-.econ-negative{color:#ff8585}
-.econ-neutral{color:var(--gold)}
-.econ-line{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #304357;font-size:12px}
-.econ-line:last-child{border-bottom:0}
-.econ-history{max-height:260px;overflow:auto}
-.econ-event{background:#34465a;border:1px solid #52677b;border-radius:12px;padding:12px;margin:10px 0;font-size:12px;line-height:1.5}
-.econ-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.econ-buttons button{margin-top:7px}
-.econ-small{font-size:11px;color:var(--muted);line-height:1.5}
-.econ-risk{background:#3c2929;border:1px solid #845252;border-radius:12px;padding:12px;margin:10px 0}
-`;
-document.head.append(economyStyle);
+const financeTab = document.createElement('button');
+financeTab.dataset.tab = 'finance'; financeTab.textContent = '💰 Финансы';
+document.querySelector('.tabs').append(financeTab);
 
-const economyTab = document.createElement('button');
-economyTab.dataset.tab = 'finance';
-economyTab.textContent = '💰 Финансы';
-tabsElement.append(economyTab);
-
-const economySection = document.createElement('section');
-economySection.className = 'card';
-economySection.id = 'finance';
-economySection.hidden = true;
-economySection.innerHTML = `
- <div class="cardhead">
-  <h2>💰 Финансы компании</h2>
-  <span class="muted">Версия 0.7.1</span>
+const financeSection = document.createElement('section');
+financeSection.className = 'card'; financeSection.id = 'finance'; financeSection.hidden = true;
+financeSection.innerHTML = `
+ <div class="cardhead"><h2>💰 Финансы компании</h2><span class="muted">0.8</span></div>
+ <div class="grid">
+  <div class="upgrade"><small>ДЕНЬГИ</small><b id="econCash" style="color:var(--green)">—</b></div>
+  <div class="upgrade"><small>ДОЛГ</small><b id="econDebt" style="color:#ff8585">—</b></div>
+  <div class="upgrade"><small>ВЫРУЧКА</small><b id="econRevenue">—</b></div>
+  <div class="upgrade"><small>РАСХОДЫ</small><b id="econExpenses">—</b></div>
+  <div class="upgrade"><small>ПРИБЫЛЬ</small><b id="econProfit">—</b></div>
+  <div class="upgrade"><small>КРЕДИТ</small><b id="econCreditScore">—</b></div>
  </div>
- <div class="econ-grid">
-  <div class="econ-stat"><small>ДЕНЬГИ НА СЧЁТУ</small><b class="econ-positive" id="econCash">—</b></div>
-  <div class="econ-stat"><small>ЗАДОЛЖЕННОСТЬ</small><b class="econ-negative" id="econDebt">—</b></div>
-  <div class="econ-stat"><small>ОБЩАЯ ВЫРУЧКА</small><b id="econRevenue">—</b></div>
-  <div class="econ-stat"><small>ОБЩИЕ РАСХОДЫ</small><b id="econExpenses">—</b></div>
-  <div class="econ-stat"><small>ЧИСТЫЙ РЕЗУЛЬТАТ</small><b id="econProfit">—</b></div>
-  <div class="econ-stat"><small>КРЕДИТНЫЙ РЕЙТИНГ</small><b id="econCreditScore">—</b></div>
- </div>
-
- <h3 style="font-size:14px">📊 Рыночная ситуация</h3>
- <div class="econ-event" id="econMarket">Рынок стабилен.</div>
-
- <h3 style="font-size:14px">🏦 Банковское обслуживание</h3>
- <div class="econ-stat">
-  <small>ТЕКУЩИЙ ДОЛГ</small>
-  <b id="econBankDebt">0 ₽</b>
-  <div class="econ-small">Проценты начисляются после каждых 10 выполненных игровых действий.</div>
- </div>
- <div class="econ-buttons">
+ <h3 style="font-size:14px;margin-top:14px">📊 Рынок</h3>
+ <div class="upgrade" id="econMarket">Рынок стабилен</div>
+ <h3 style="font-size:14px;margin-top:14px">🏦 Банк</h3>
+ <div class="grid">
   <button id="econLoanSmall">Взять 3 000 ₽</button>
   <button id="econLoanLarge">Взять 5 000 ₽</button>
   <button class="secondary" id="econPay1000">Погасить 1 000 ₽</button>
-  <button class="secondary" id="econPayAll">Погасить весь долг</button>
+  <button class="secondary" id="econPayAll">Весь долг</button>
  </div>
- <p class="econ-small">Кредит увеличивает задолженность с учётом процентов при выдаче. Дополнительные проценты начисляются по мере игровой активности.</p>
-
- <h3 style="font-size:14px">🏢 Развитие инфраструктуры</h3>
- <div class="upgrade">
-  <b>📦 Собственный склад</b>
-  <small>Снижает стоимость производственных расходов на 10%.</small>
-  <button id="econWarehouse">Купить · 3 000 ₽</button>
- </div>
- <div class="upgrade" style="margin-top:9px">
-  <b>🚚 Отдел снабжения</b>
-  <small>Снижает расходы на производство ещё на 15%.</small>
-  <button id="econSupply">Открыть · 5 000 ₽</button>
- </div>
- <div class="upgrade" style="margin-top:9px">
-  <b>📊 Финансовый отдел</b>
-  <small>Снижает начисляемые проценты по кредиту вдвое.</small>
-  <button id="econFinance">Открыть · 8 000 ₽</button>
- </div>
-
- <h3 style="font-size:14px">📚 Финансовая история</h3>
- <div class="econ-stat econ-history" id="econHistory">Пока операций нет.</div>
-
- <h3 style="font-size:14px">⚠️ Финансовая устойчивость</h3>
- <div id="econRisk"></div>
-
- <div class="econ-buttons">
+ <h3 style="font-size:14px;margin-top:14px">🏢 Инфраструктура</h3>
+ <div class="upgrade" style="margin-bottom:9px"><b>📦 Склад</b><small>-10% к расходам</small><button id="econWarehouse">Купить · 3 000 ₽</button></div>
+ <div class="upgrade" style="margin-bottom:9px"><b>🚚 Отдел снабжения</b><small>-15% к расходам</small><button id="econSupply">Открыть · 5 000 ₽</button></div>
+ <div class="upgrade" style="margin-bottom:9px"><b>📊 Финотдел</b><small>Вдвое меньше процентов</small><button id="econFinance">Открыть · 8 000 ₽</button></div>
+ <h3 style="font-size:14px;margin-top:14px">📚 История</h3>
+ <div class="upgrade" id="econHistory" style="max-height:260px;overflow:auto">Пока операций нет</div>
+ <h3 style="font-size:14px;margin-top:14px">⚠️ Устойчивость</h3>
+ <div id="econRisk" class="upgrade">✅ Стабильно</div>
+ <div class="grid" style="margin-top:12px">
   <button class="secondary" id="econRestructure">Реструктуризация</button>
   <button id="econBankruptcy">Банкротство</button>
  </div>
- <p class="econ-small">Реструктуризация уменьшает долг, но снижает репутацию. Банкротство — крайняя мера.</p>
 `;
-chatSection.after(economySection);
-
-// ======================================================
-// ОТРИСОВКА ФИНАНСОВ
-// ======================================================
+chatSection.after(financeSection);
 
 function renderEconomy(){
- const set = (id,value)=>{
-  const el = document.getElementById(id);
-  if(el) el.textContent = value;
- };
-
+ const set = (id,v)=>{ const el = document.getElementById(id); if(el) el.textContent = v; };
  set('econCash', econMoney(s.cash));
  set('econDebt', econMoney(s.debt));
- set('econBankDebt', econMoney(s.debt));
  set('econRevenue', econMoney(s.totalRevenue));
  set('econExpenses', econMoney(s.totalExpenses));
  set('econProfit', econMoney(s.totalProfit));
  set('econCreditScore', Math.round(s.creditScore)+'/100');
 
  const profit = document.getElementById('econProfit');
- if(profit) profit.className = s.totalProfit>=0 ? 'econ-positive' : 'econ-negative';
+ if(profit) profit.style.color = s.totalProfit>=0 ? 'var(--green)' : '#ff8585';
 
- set('econMarket',
-  '📈 '+s.marketEvent+
-  ' · Коэффициент расходов: '+Math.round(s.marketFactor*100)+'%'+
-  (s.marketEventLeft>0 ? ' · Осталось действий: '+s.marketEventLeft : '')
- );
+ set('econMarket', '📈 '+s.marketEvent+' · коэф. '+Math.round(s.marketFactor*100)+'%'+
+  (s.marketEventLeft>0?' · действий: '+s.marketEventLeft:''));
 
  const history = document.getElementById('econHistory');
  if(history){
   history.replaceChildren();
   if(!s.economyHistory.length){
-   history.textContent = 'Пока операций нет.';
-  }else{
+   history.textContent = 'Пока операций нет';
+  } else {
    s.economyHistory.slice(0,15).forEach(item=>{
     const row = document.createElement('div');
-    row.className = 'econ-line';
-    const left = document.createElement('span');
-    left.textContent = item.title;
-    const right = document.createElement('b');
-    right.textContent = (item.type==='income'?'+':item.type==='adjustment'?'':'-') + econMoney(item.amount);
-    right.className = item.type==='income' ? 'econ-positive' : item.type==='adjustment' ? 'econ-neutral' : 'econ-negative';
-    row.append(left, right);
+    row.style.cssText = 'display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #304357;font-size:12px';
+    row.innerHTML = `<span>${item.title}</span><b style="color:${item.type==='income'?'var(--green)':item.type==='adjustment'?'var(--gold)':'#ff8585'}">${item.type==='income'?'+':item.type==='adjustment'?'':'-'}${econMoney(item.amount)}</b>`;
     history.append(row);
    });
   }
@@ -1306,215 +1021,255 @@ function renderEconomy(){
 
  const risk = document.getElementById('econRisk');
  if(risk){
-  if(s.missedPayments>=3){
-   risk.className = 'econ-risk';
-   risk.textContent = '🚨 Критическая ситуация! Компания испытывает серьёзные финансовые трудности. Рассмотри реструктуризацию.';
-  }else if(s.missedPayments>=1 || s.debt>s.cash){
-   risk.className = 'econ-event';
-   risk.textContent = '⚠️ Финансовый риск повышен. Следи за балансом и задолженностью.';
-  }else{
-   risk.className = 'econ-stat';
-   risk.textContent = '✅ Финансовое положение стабильное.';
-  }
+  if(s.missedPayments>=3) risk.innerHTML = '🚨 <b>Критическая ситуация</b>! Рассмотри реструктуризацию.';
+  else if(s.missedPayments>=1 || s.debt>s.cash) risk.innerHTML = '⚠️ <b>Повышенный риск</b>. Следи за балансом.';
+  else risk.innerHTML = '✅ <b>Стабильно</b>.';
  }
 
- // Кнопки кредитов — корректный расчёт с процентами
  const rate = s.financeDepartment ? 0.04 : 0.08;
  const limit = 5000 + s.rep*1000;
+ const lS = document.getElementById('econLoanSmall');
+ const lL = document.getElementById('econLoanLarge');
+ if(lS) lS.disabled = s.creditScore<15 || s.debt+Math.round(3000*(1+rate))>limit;
+ if(lL) lL.disabled = s.creditScore<15 || s.debt+Math.round(5000*(1+rate))>limit;
+ const p1 = document.getElementById('econPay1000');
+ const pa = document.getElementById('econPayAll');
+ if(p1) p1.disabled = s.debt<=0 || s.cash<Math.min(1000, s.debt);
+ if(pa) pa.disabled = s.debt<=0 || s.cash<s.debt;
+ const rst = document.getElementById('econRestructure');
+ if(rst) rst.disabled = s.debt<=0 || s.missedPayments<2 || s.restructuringUsed;
+ const bk = document.getElementById('econBankruptcy');
+ if(bk) bk.disabled = s.missedPayments<3;
 
- const loanSmall = document.getElementById('econLoanSmall');
- const loanLarge = document.getElementById('econLoanLarge');
- if(loanSmall) loanSmall.disabled = s.creditScore<15 || (s.debt + Math.round(3000*(1+rate))) > limit;
- if(loanLarge) loanLarge.disabled = s.creditScore<15 || (s.debt + Math.round(5000*(1+rate))) > limit;
-
- const pay1000 = document.getElementById('econPay1000');
- const payAll = document.getElementById('econPayAll');
- if(pay1000) pay1000.disabled = s.debt<=0 || s.cash<Math.min(1000, s.debt);
- if(payAll) payAll.disabled = s.debt<=0 || s.cash<s.debt;
-
- const restructure = document.getElementById('econRestructure');
- if(restructure) restructure.disabled = s.debt<=0 || s.missedPayments<2 || s.restructuringUsed;
-
- const bankruptcy = document.getElementById('econBankruptcy');
- if(bankruptcy) bankruptcy.disabled = s.missedPayments<3;
-
- const warehouse = document.getElementById('econWarehouse');
- const supply = document.getElementById('econSupply');
- const finance = document.getElementById('econFinance');
- if(warehouse){
-  warehouse.disabled = s.warehouse || s.cash<3000;
-  warehouse.textContent = s.warehouse ? 'Куплено ✓' : 'Купить · 3 000 ₽';
- }
- if(supply){
-  supply.disabled = s.supplyDepartment || s.cash<5000;
-  supply.textContent = s.supplyDepartment ? 'Открыт ✓' : 'Открыть · 5 000 ₽';
- }
- if(finance){
-  finance.disabled = s.financeDepartment || s.cash<8000;
-  finance.textContent = s.financeDepartment ? 'Открыт ✓' : 'Открыть · 8 000 ₽';
- }
-}
-
-// Подключаем renderEconomy к render
-const originalRender = render;
-render = function(){
- originalRender();
- renderEconomy();
-};
-
-// ======================================================
-// БАНК
-// ======================================================
-
-function econTakeLoan(principal){
- principal = Math.round(principal);
- const limit = 5000 + s.rep*1000;
- const rate = s.financeDepartment ? 0.04 : 0.08;
- const interest = Math.round(principal * rate);
- const total = principal + interest;
-
- if(s.debt + total > limit){ toast('Банк не одобряет новый кредит: превышен лимит.'); return; }
- if(s.creditScore < 15){ toast('Слишком низкий кредитный рейтинг.'); return; }
-
- s.cash += principal;
- s.debt += total;
- s.creditCount++;
-
- econLog('Получен кредит', principal, 'adjustment');
- econLog('Комиссия и проценты банка', interest, 'interest');
-
- toast('Кредит получен: '+econMoney(principal));
- render();
-}
-
-function econRepay(amount){
- amount = Math.min(Math.round(amount), s.debt);
- if(amount<=0) return;
- if(s.cash < amount){ toast('Недостаточно денег для погашения.'); return; }
-
- s.cash -= amount;
- s.debt -= amount;
- s.creditScore = Math.min(100, s.creditScore+1);
-
- econLog('Погашение кредита', amount, 'adjustment');
-
- if(s.debt===0){
-  s.creditScore = Math.min(100, s.creditScore+5);
-  toast('Кредит полностью погашен!');
- }else{
-  toast('Платёж банку выполнен.');
- }
- render();
+ const w = document.getElementById('econWarehouse');
+ const sp = document.getElementById('econSupply');
+ const f = document.getElementById('econFinance');
+ if(w){ w.disabled = s.warehouse || s.cash<3000; w.textContent = s.warehouse?'Куплено ✓':'Купить · 3 000 ₽'; }
+ if(sp){ sp.disabled = s.supplyDepartment || s.cash<5000; sp.textContent = s.supplyDepartment?'Открыт ✓':'Открыть · 5 000 ₽'; }
+ if(f){ f.disabled = s.financeDepartment || s.cash<8000; f.textContent = s.financeDepartment?'Открыт ✓':'Открыть · 8 000 ₽'; }
 }
 
 document.getElementById('econLoanSmall').onclick = ()=>econTakeLoan(3000);
 document.getElementById('econLoanLarge').onclick = ()=>econTakeLoan(5000);
 document.getElementById('econPay1000').onclick = ()=>econRepay(1000);
 document.getElementById('econPayAll').onclick = ()=>econRepay(s.debt);
+document.getElementById('econWarehouse').onclick = ()=>{ if(!s.warehouse && econPurchase(3000,'Склад')){ s.warehouse=true; toast('Склад куплен'); render(); } };
+document.getElementById('econSupply').onclick = ()=>{ if(!s.supplyDepartment && econPurchase(5000,'Отдел снабжения')){ s.supplyDepartment=true; toast('Отдел создан'); render(); } };
+document.getElementById('econFinance').onclick = ()=>{ if(!s.financeDepartment && econPurchase(8000,'Финотдел')){ s.financeDepartment=true; toast('Финотдел создан'); render(); } };
 
-// ======================================================
-// ИНФРАСТРУКТУРА
-// ======================================================
-
-document.getElementById('econWarehouse').onclick = ()=>{
- if(s.warehouse) return;
- if(!econPurchase(3000, 'Покупка собственного склада')) return;
- s.warehouse = true;
- toast('Склад введён в эксплуатацию!');
+function econTakeLoan(principal){
+ principal = Math.round(principal);
+ const limit = 5000+s.rep*1000;
+ const rate = s.financeDepartment ? 0.04 : 0.08;
+ const interest = Math.round(principal*rate);
+ if(s.debt+principal+interest>limit){ toast('Лимит превышен'); return; }
+ if(s.creditScore<15){ toast('Низкий рейтинг'); return; }
+ s.cash += principal;
+ s.debt += principal+interest;
+ s.creditCount++;
+ econLog('Кредит', principal, 'adjustment');
+ econLog('Проценты банка', interest, 'interest');
+ toast('Кредит: '+econMoney(principal));
  render();
-};
+}
 
-document.getElementById('econSupply').onclick = ()=>{
- if(s.supplyDepartment) return;
- if(!econPurchase(5000, 'Создание отдела снабжения')) return;
- s.supplyDepartment = true;
- toast('Отдел снабжения создан!');
+function econRepay(amount){
+ amount = Math.min(Math.round(amount), s.debt);
+ if(amount<=0) return;
+ if(s.cash<amount){ toast('Недостаточно'); return; }
+ s.cash -= amount; s.debt -= amount;
+ s.creditScore = Math.min(100, s.creditScore+1);
+ econLog('Погашение кредита', amount, 'adjustment');
+ if(s.debt===0){ s.creditScore = Math.min(100, s.creditScore+5); toast('Кредит погашен!'); }
+ else toast('Платёж выполнен');
  render();
-};
-
-document.getElementById('econFinance').onclick = ()=>{
- if(s.financeDepartment) return;
- if(!econPurchase(8000, 'Создание финансового отдела')) return;
- s.financeDepartment = true;
- toast('Финансовый отдел создан!');
- render();
-};
-
-// ======================================================
-// РЕСТРУКТУРИЗАЦИЯ И БАНКРОТСТВО
-// ======================================================
+}
 
 document.getElementById('econRestructure').onclick = ()=>{
- if(s.debt<=0 || s.missedPayments<2 || s.restructuringUsed){
-  toast('Реструктуризация пока недоступна.');
-  return;
- }
- const oldDebt = s.debt;
- s.debt = Math.round(s.debt*0.75);
- const forgiven = oldDebt - s.debt;
- s.rep = Math.max(0, s.rep-2);
- s.creditScore = Math.max(0, s.creditScore-15);
- s.missedPayments = 0;
- s.restructuringUsed = true;
- econLog('Списание части долга при реструктуризации', forgiven, 'adjustment');
- toast('Долг уменьшен на 25%. Репутация снижена.');
+ if(s.debt<=0 || s.missedPayments<2 || s.restructuringUsed){ toast('Недоступно'); return; }
+ const old = s.debt; s.debt = Math.round(s.debt*0.75);
+ s.rep = Math.max(0, s.rep-2); s.creditScore = Math.max(0, s.creditScore-15);
+ s.missedPayments = 0; s.restructuringUsed = true;
+ econLog('Списание долга', old-s.debt, 'adjustment');
+ toast('Долг уменьшен на 25%');
  render();
 };
 
 document.getElementById('econBankruptcy').onclick = ()=>{
- if(s.missedPayments<3){ toast('Для объявления банкротства пока нет оснований.'); return; }
- const accepted = confirm(
-  'Объявить компанию банкротом?\n\n'+
-  'Долг будет списан, но репутация снизится на 5 пунктов. '+
-  'Текущий объект и незавершённый контракт будут потеряны. '+
-  'Улучшения и достижения сохранятся.'
- );
- if(!accepted) return;
-
- s.debt = 0;
- s.cash = 1000;
- s.rep = Math.max(0, s.rep-5);
- s.progress = 0;
- s.stage = 0;
- s.activeContract = null;
- s.missedPayments = 0;
- s.creditScore = 20;
- s.bankruptcyCount++;
- s.restructuringUsed = false;
- econLog('Банкротство и перезапуск компании', 1000, 'adjustment');
- toast('Компания прошла процедуру банкротства. Начинаем восстановление.');
+ if(s.missedPayments<3){ toast('Нет оснований'); return; }
+ if(!confirm('Объявить банкротство? Долг спишется, репутация -5.')) return;
+ s.debt=0; s.cash=1000; s.rep=Math.max(0,s.rep-5);
+ s.progress=0; s.stage=0; s.activeContract=null;
+ s.missedPayments=0; s.creditScore=20; s.bankruptcyCount++;
+ s.restructuringUsed=false;
+ econLog('Банкротство', 1000, 'adjustment');
+ toast('Компания перезапущена');
  render();
 };
 
 // ======================================================
-// ФИНАЛЬНАЯ ЛОГИКА ВКЛАДОК
+// ENGAGEMENT 0.8
 // ======================================================
 
-function switchGameTab(tab){
- document.querySelectorAll('[data-tab]').forEach(button=>{
-  button.classList.toggle('active', button.dataset.tab===tab);
- });
- ['company','upgrades','contracts','leaderboard','shop','chat','finance'].forEach(id=>{
-  const section = document.getElementById(id);
-  if(section) section.hidden = id !== tab;
- });
+const DAILY_REWARDS = [500, 700, 1000, 1500, 2000, 3000, 5000];
 
- if(chatPollTimer){ clearInterval(chatPollTimer); chatPollTimer = null; }
-
- if(tab==='leaderboard') loadLeaderboard();
- if(tab==='chat'){ loadChat(); chatPollTimer = setInterval(loadChat, 5000); }
- if(tab==='finance') renderEconomy();
+function showModal({html, buttonText='Ок', onClose}){
+ const overlay = document.getElementById('modalOverlay');
+ const body = document.getElementById('modalBody');
+ const btn = document.getElementById('modalBtn');
+ body.innerHTML = html;
+ btn.textContent = buttonText;
+ const close = ()=>{ overlay.hidden = true; btn.onclick = null; if(onClose) onClose(); };
+ btn.onclick = close;
+ overlay.hidden = false;
 }
 
-document.querySelectorAll('[data-tab]').forEach(button=>{
- button.onclick = ()=>switchGameTab(button.dataset.tab);
-});
+function computeOfflineProgress(){
+ if(!s.lastSessionEnd) return null;
+ const deltaMs = Date.now() - Number(s.lastSessionEnd);
+ if(!Number.isFinite(deltaMs) || deltaMs < 2*60*1000) return null;
+ if(s.progress >= 100) return null;
+ const hours = Math.min(deltaMs/3600000, s.offlineCapHours);
+ const rate = s.workers*0.8 + s.power*0.2;
+ const gained = Math.min(100-s.progress, Math.round(hours*rate));
+ if(gained<=0) return null;
+ return { hours: Math.round(hours*10)/10, progress: gained };
+}
 
-// Первичная отрисовка
+function showOfflineModal(offline, onClose){
+ const html = `
+  <div class="modal-icon">🌙</div>
+  <h2>С возвращением!</h2>
+  <div class="modal-text">Бригада работала ${offline.hours} ч без тебя<br>и продвинула стройку на</div>
+  <div class="modal-reward">+${offline.progress}%</div>
+  <div class="modal-text" style="font-size:11px">Максимум офлайн-дохода — ${s.offlineCapHours} ч.</div>
+ `;
+ showModal({ html, buttonText: 'Забрать', onClose });
+}
+
+function dayString(offset=0){
+ const d = new Date();
+ d.setDate(d.getDate()+offset);
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function canClaimDaily(){ return s.dailyClaimDate !== dayString(0); }
+
+function previewDailyStreak(){
+ if(!canClaimDaily()) return s.dailyStreak;
+ return s.dailyClaimDate === dayString(-1) ? Math.min(7, s.dailyStreak+1) : 1;
+}
+
+function claimDaily(){
+ if(!canClaimDaily()) return null;
+ const isCons = s.dailyClaimDate === dayString(-1);
+ s.dailyStreak = isCons ? Math.min(7, s.dailyStreak+1) : 1;
+ s.dailyClaimDate = dayString(0);
+ const reward = DAILY_REWARDS[Math.min(s.dailyStreak-1, DAILY_REWARDS.length-1)];
+ s.cash += reward;
+ econLog('Ежедневная награда · день '+s.dailyStreak, reward, 'income');
+ return { day: s.dailyStreak, reward };
+}
+
+function showDailyModal(){
+ const preview = previewDailyStreak();
+ let streak = '<div class="streak-days">';
+ for(let i=1;i<=7;i++){
+  let cls = 'streak-day';
+  if(i<preview) cls += ' done';
+  if(i===preview) cls += ' today';
+  streak += `<div class="${cls}">День ${i}<span class="n">${fmt(DAILY_REWARDS[i-1])}</span></div>`;
+ }
+ streak += '</div>';
+ const reward = DAILY_REWARDS[Math.min(preview-1, DAILY_REWARDS.length-1)];
+ const html = `
+  <div class="modal-icon">🎁</div>
+  <h2>Ежедневная награда</h2>
+  <div class="modal-text">День ${preview} из 7 · серия растёт</div>
+  ${streak}
+  <div class="modal-text" style="font-size:11px">Пропуск дня сбрасывает серию.</div>
+ `;
+ showModal({
+  html,
+  buttonText: 'Забрать '+fmt(reward)+' ₽',
+  onClose: ()=>{
+   const r = claimDaily();
+   if(r){ render(); save(); toast('+'+fmt(r.reward)+' ₽'); }
+  }
+ });
+}
+
+async function setNotifications(enabled){
+ if(!initData){ toast('Открой через Telegram'); return; }
+ if(!cloudEnabled){ toast('Нет связи с облаком'); return; }
+ try {
+  await cloudRequest('/api/notify/subscribe', { enabled });
+  s.notificationsEnabled = enabled;
+  save(); render();
+  toast(enabled ? '🔔 Включено' : '🔕 Отключено');
+ } catch(e){ toast(e.message || 'Ошибка'); }
+}
+
+async function requestReminder(hours){
+ if(!initData){ toast('Открой через Telegram'); return; }
+ if(!cloudEnabled){ toast('Нет связи с облаком'); return; }
+ try {
+  await cloudRequest('/api/notify/remind', { afterHours: hours });
+  toast('⏰ Напомним через '+hours+' ч');
+ } catch(e){ toast(e.message || 'Ошибка'); }
+}
+
+function renderEngagement(){
+ const toggle = document.getElementById('notifyToggleBtn');
+ if(toggle) toggle.textContent = s.notificationsEnabled ? '🔕 Отключить напоминания' : '🔔 Включить напоминания';
+ const lbl = document.getElementById('dailyStreakLabel');
+ if(lbl){
+  lbl.textContent = s.dailyStreak>0
+   ? s.dailyStreak+' дн. подряд'+(canClaimDaily()?' · доступна награда':'')
+   : (canClaimDaily() ? 'можно начать серию' : 'награда за сегодня получена');
+ }
+ const btn = document.getElementById('dailyClaimBtn');
+ if(btn){
+  if(canClaimDaily()){ btn.disabled = false; btn.textContent = 'Забрать награду за день '+previewDailyStreak(); }
+  else { btn.disabled = true; btn.textContent = '✅ Награда получена'; }
+ }
+}
+
+document.getElementById('notifyToggleBtn').onclick = ()=>setNotifications(!s.notificationsEnabled);
+document.getElementById('notifyRemindBtn').onclick = ()=>requestReminder(4);
+document.getElementById('dailyClaimBtn').onclick = ()=>{ if(canClaimDaily()) showDailyModal(); };
+
+function markSessionEnd(){
+ s.lastSessionEnd = Date.now();
+ try { localStorage.setItem('stroymagnat_save', JSON.stringify(s)); } catch(e){}
+ if(cloudEnabled && cloudReady) scheduleCloudSave();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') markSessionEnd(); });
+window.addEventListener('pagehide', markSessionEnd);
+
+function bootstrapEngagement(){
+ const offline = computeOfflineProgress();
+ if(offline){
+  s.progress = Math.min(100, s.progress + offline.progress);
+  s.lastSessionEnd = Date.now();
+  render();
+  save();
+  showOfflineModal(offline, ()=>{ if(canClaimDaily()) showDailyModal(); });
+  return;
+ }
+ s.lastSessionEnd = Date.now();
+ render();
+ save();
+ if(canClaimDaily()) showDailyModal();
+}
+
+// ======================================================
+// СТАРТ
+// ======================================================
+
 render();
-
-// Запуск облака (после полной инициализации)
-initCloudSave();
+initCloudSave().finally(bootstrapEngagement);
 
 </script>
-</body></html>
+</body>
+</html>

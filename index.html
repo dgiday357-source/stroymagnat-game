@@ -266,34 +266,44 @@ function cloudStatus(text){
 }
 
 async function cloudRequest(path,data={}){
- const response=await fetch(API_URL+path,{
-  method:'POST',
-  headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({
-   initData,
-   ...data
-  })
- });
+ try{
+  const response=await fetch(API_URL+path,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    initData,
+    ...data
+   })
+  });
 
-const raw=await response.text();
-let result;
+  const raw=await response.text();
+  let result;
 
-try{
-  result=JSON.parse(raw);
-}catch(error){
-  throw new Error('Сервер вернул некорректный ответ: '+raw.slice(0,120));
-}
+  try{
+   result=JSON.parse(raw);
+  }catch(error){
+   throw new Error('Ответ сервера: '+raw.slice(0,200));
+  }
 
-if(!response.ok||!result.ok){
-  throw new Error(result.error||('Ошибка сервера HTTP '+response.status));
-}
+  if(!response.ok){
+   throw new Error(
+    result.error||
+    result.details?.initDataLength!==undefined
+      ? JSON.stringify(result.details)
+      : 'HTTP '+response.status
+   );
+  }
 
- return result;
-}
+  if(!result.ok){
+   throw new Error(result.error||'Сервер вернул ok=false');
+  }
 
-function scheduleCloudSave(){
- clearTimeout(cloudTimer);
- cloudTimer=setTimeout(pushCloudSave,700);
+  return result;
+
+ }catch(error){
+  console.error('Cloud request failed:',error);
+  throw error;
+ }
 }
 
 async function pushCloudSave(){

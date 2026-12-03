@@ -616,6 +616,206 @@ if(renameCompanyBtn){
  };
 }
 
+// ===== РЕАЛЬНЫЙ ОНЛАЙН-РЕЙТИНГ =====
+
+const leaderboardStyle=document.createElement('style');
+leaderboardStyle.textContent=`
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs button{padding:10px 4px;font-size:12px}
+.leaderboard-me{
+ background:linear-gradient(135deg,#34485c,#243548);
+ border:1px solid var(--gold);
+ border-radius:13px;
+ padding:14px;
+ margin-bottom:12px;
+}
+.leaderboard-me strong{font-size:25px;color:var(--gold)}
+.leaderboard-row{
+ background:var(--panel2);
+ border:1px solid #3b5064;
+ border-radius:12px;
+ padding:12px;
+ margin-bottom:8px;
+}
+.leaderboard-row.me{border-color:var(--gold)}
+.leaderboard-row-head{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ align-items:center;
+}
+.leaderboard-cash{color:var(--gold);font-weight:900;white-space:nowrap}
+.leaderboard-meta{font-size:11px;color:var(--muted);margin-top:7px}
+`;
+document.head.append(leaderboardStyle);
+
+// Добавляем вкладку
+const tabsElement=document.querySelector('.tabs');
+const leaderboardTab=document.createElement('button');
+leaderboardTab.dataset.tab='leaderboard';
+leaderboardTab.textContent='🏆 Рейтинг';
+tabsElement.append(leaderboardTab);
+
+// Создаём экран рейтинга
+const leaderboardSection=document.createElement('section');
+leaderboardSection.className='card';
+leaderboardSection.id='leaderboard';
+leaderboardSection.hidden=true;
+
+leaderboardSection.innerHTML=`
+ <div class="cardhead">
+  <h2>🏆 Рейтинг игроков</h2>
+  <span class="muted">Онлайн</span>
+ </div>
+
+ <div class="leaderboard-me">
+  <small class="muted">ТВОЁ МЕСТО В РЕЙТИНГЕ</small>
+  <div><strong id="myLeaderboardRank">—</strong></div>
+  <div class="muted" id="myLeaderboardInfo">Загрузка данных...</div>
+ </div>
+
+ <div class="cardhead">
+  <h2>Строительные компании</h2>
+  <span class="muted" id="leaderboardCount"></span>
+ </div>
+
+ <div id="leaderboardStatus" class="muted" style="margin:12px 0">
+  Ожидание загрузки...
+ </div>
+
+ <div id="leaderboardList"></div>
+
+ <button class="secondary" id="refreshLeaderboard">
+  🔄 Обновить рейтинг
+ </button>
+
+ <p class="notice">
+  Рейтинг обновляется по данным реальных игроков.
+  Сортировка по капиталу компании.
+ </p>
+`;
+
+document.getElementById('contracts').after(leaderboardSection);
+
+// Удаляем старый демонстрационный рейтинг
+document.querySelectorAll('#contracts h3').forEach(el=>{
+ if(el.textContent.includes('Рейтинг строительных компаний')){
+  el.remove();
+ }
+});
+
+const oldRivals=document.getElementById('rivals');
+if(oldRivals)oldRivals.remove();
+
+// Переключение вкладок
+function switchGameTab(tab){
+ document.querySelectorAll('[data-tab]').forEach(button=>{
+  button.classList.toggle('active',button.dataset.tab===tab);
+ });
+
+ ['company','upgrades','contracts','leaderboard','shop'].forEach(id=>{
+  const section=document.getElementById(id);
+  if(section)section.hidden=id!==tab;
+ });
+
+ if(tab==='leaderboard'){
+  loadLeaderboard();
+ }
+}
+
+document.querySelectorAll('[data-tab]').forEach(button=>{
+ button.onclick=()=>switchGameTab(button.dataset.tab);
+});
+
+// Загрузка рейтинга с сервера
+async function loadLeaderboard(){
+ const status=document.getElementById('leaderboardStatus');
+ const list=document.getElementById('leaderboardList');
+ const rank=document.getElementById('myLeaderboardRank');
+ const rankInfo=document.getElementById('myLeaderboardInfo');
+ const count=document.getElementById('leaderboardCount');
+ const refresh=document.getElementById('refreshLeaderboard');
+
+ if(!initData){
+  status.textContent='Открой игру через Telegram, чтобы увидеть онлайн-рейтинг.';
+  return;
+ }
+
+ status.textContent='Загружаем рейтинг игроков...';
+ list.replaceChildren();
+ refresh.disabled=true;
+
+ try{
+  const result=await cloudRequest('/api/leaderboard');
+
+  if(!result||!result.ok){
+   throw new Error('Сервер не вернул рейтинг');
+  }
+
+  if(result.myRank){
+   rank.textContent='#'+result.myRank;
+   rankInfo.textContent='Твоё место среди всех зарегистрированных игроков';
+  }else{
+   rank.textContent='—';
+   rankInfo.textContent='Сначала сохрани игровой прогресс';
+  }
+
+  const players=Array.isArray(result.players)?result.players:[];
+
+  count.textContent='Игроков: '+players.length;
+
+  if(players.length===0){
+   status.textContent='Пока нет зарегистрированных игроков.';
+   return;
+  }
+
+  status.textContent='Топ строительных компаний';
+
+  players.forEach(player=>{
+   const row=document.createElement('div');
+   row.className='leaderboard-row';
+
+   const isMe=String(player.position)===String(result.myRank);
+   if(isMe)row.classList.add('me');
+
+   const head=document.createElement('div');
+   head.className='leaderboard-row-head';
+
+   const name=document.createElement('b');
+   name.textContent=(player.position||'—')+'. '+(player.name||'Игрок');
+
+   const cash=document.createElement('span');
+   cash.className='leaderboard-cash';
+   cash.textContent=fmt(Number(player.cash)||0)+' ₽';
+
+   head.append(name,cash);
+
+   const company=document.createElement('div');
+   company.className='leaderboard-meta';
+   company.textContent='🏢 '+(player.company||'Новая компания');
+
+   const stats=document.createElement('div');
+   stats.className='leaderboard-meta';
+   stats.textContent=
+    '⭐ '+(Number(player.rep)||0)+
+    ' · 🏗️ Сдано объектов: '+(Number(player.completed)||0);
+
+   row.append(head,company,stats);
+   list.append(row);
+  });
+
+ }catch(error){
+  status.textContent='Не удалось загрузить рейтинг. Проверь подключение и попробуй обновить.';
+  console.error('Leaderboard error:',error);
+ }finally{
+  refresh.disabled=false;
+ }
+}
+
+document.getElementById('refreshLeaderboard').onclick=loadLeaderboard;
+
+// ===== КОНЕЦ ОНЛАЙН-РЕЙТИНГА =====
+
 initCloudSave();
 </script>
 </body></html>

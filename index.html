@@ -205,11 +205,30 @@ button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel
 </div>
 <div class="toast" id="toast"></div>
 <script>
-const defaults={cash:2500,rep:0,progress:0,stage:0,workers:3,power:10,crew:false,mixer:false,crane:false,foreman:false,rentedCrane:false,completed:0,quality:100,safety:100,floors:0,siteEvent:0,contractsDone:0,contractsTaken:[],projectType:'residential'};
+
+const defaults={
  companyName:'Моя строительная компания',
  cash:2500,
  rep:0,
  progress:0,
+ stage:0,
+ workers:3,
+ power:10,
+ crew:false,
+ mixer:false,
+ crane:false,
+ foreman:false,
+ rentedCrane:false,
+ completed:0,
+ quality:100,
+ safety:100,
+ floors:0,
+ siteEvent:0,
+ contractsDone:0,
+ contractsTaken:[],
+ projectType:'residential'
+};
+
 let s={...defaults};
 try{const saved=JSON.parse(localStorage.getItem('stroymagnat_save')||'null');if(saved)s={...s,...saved}}catch(e){}
 if(!Array.isArray(s.contractsTaken)){
@@ -569,27 +588,33 @@ document.querySelectorAll('.projectChoice').forEach(el=>{
   render();
  };
 });
-document.getElementById('renameCompanyBtn').onclick=()=>{
- const name=prompt('Введи название своей строительной компании:');
 
- if(name===null)return;
+const renameCompanyBtn=document.getElementById('renameCompanyBtn');
 
- const cleanName=name.trim();
+if(renameCompanyBtn){
+ renameCompanyBtn.onclick=()=>{
+  const name=prompt('Введи название своей строительной компании:');
 
- if(cleanName.length<3){
-  toast('Минимум 3 символа');
-  return;
- }
+  if(name===null)return;
 
- if(cleanName.length>40){
-  toast('Максимум 40 символов');
-  return;
- }
+  const cleanName=name.trim();
 
- s.companyName=cleanName;
- toast('Компания переименована!');
- render();
-};
+  if(cleanName.length<3){
+   toast('Минимум 3 символа');
+   return;
+  }
+
+  if(cleanName.length>40){
+   toast('Максимум 40 символов');
+   return;
+  }
+
+  s.companyName=cleanName;
+  toast('Компания переименована!');
+  render();
+ };
+}
+
 initCloudSave();
 </script>
 </body></html>

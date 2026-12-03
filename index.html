@@ -24,7 +24,7 @@ body{
 /* HEADER */
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .logo{font-weight:900;letter-spacing:1px;font-size:18px;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.level{font-size:11px;color:var(--gold);background:rgba(255,194,71,.12);border:1px solid rgba(255,194,71,.3);padding:5px 10px;border-radius:100px;font-weight:700}
+.level{font-size:11px;color:var(--gold);background:rgba(255,194,71,.12);border:1px solid rgba(255,194,71,.3);padding:5px 10px;border-radius:100px;font-weight:700;cursor:pointer}
 .header-icons{display:flex;gap:8px}
 
 /* CARDS & UI */
@@ -59,7 +59,7 @@ body{
 .b1{height:46px}.b2{height:70px}.b3{height:56px}
 .site{position:absolute;bottom:0;height:60px;left:0;right:0;background:repeating-linear-gradient(165deg,#8b6a3f 0 12px,#6d5331 12px 24px)}
 .site-label{position:absolute;bottom:12px;left:14px;background:rgba(10,15,22,.75);backdrop-filter:blur(8px);padding:7px 12px;border-radius:10px;font-size:11px;font-weight:800}
-/* NPC Workers */
+/* NPC */
 .npc{position:absolute;bottom:35px;font-size:20px;transition:left 3s linear;z-index:10}
 .npc-1{left:10%}.npc-2{left:80%;bottom:25px;animation:walk 4s infinite alternate}
 @keyframes walk{0%{transform:scaleX(1)}49%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
@@ -86,7 +86,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .tabs button span:first-child{font-size:20px;transition:transform .2s}
 .tabs button.active span:first-child{transform:translateY(-2px) scale(1.1)}
 
-/* MODALS & OTHERS */
+/* MODALS & TOAST */
 .modal-overlay{position:fixed;inset:0;background:rgba(5,10,18,.85);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s}
 .modal-overlay.show{opacity:1;pointer-events:auto}
 .modal{background:linear-gradient(180deg,rgba(30,45,60,.98),rgba(20,32,44,.98));border:1px solid var(--border2);border-radius:24px;padding:24px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;transform:translateY(20px);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
@@ -102,8 +102,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .mg-track{height:30px;background:#1a2736;border-radius:100px;position:relative;overflow:hidden;margin:20px 0;border:2px solid var(--border2)}
 .mg-target{position:absolute;top:0;bottom:0;left:45%;width:10%;background:rgba(74,222,128,.4);border-left:1px solid var(--green);border-right:1px solid var(--green)}
 .mg-line{position:absolute;top:-5px;bottom:-5px;width:4px;background:#fff;box-shadow:0 0 10px #fff;left:0%;border-radius:2px}
-.mg-hit{animation:hitFlash .3s}
-@keyframes hitFlash{0%{filter:brightness(2)}100%{filter:brightness(1)}}
 
 /* WHEEL */
 .wheel-container{position:relative;width:200px;height:200px;margin:20px auto}
@@ -123,7 +121,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  <div class="top">
   <div class="logo">🏗️ СТРОЙ<span>МАГНАТ</span></div>
   <div class="header-icons">
-   <div class="level" id="level" style="cursor:pointer" onclick="showAchievements()">🏆 Достижения</div>
+   <div class="level" id="level" onclick="showAchievements()">🏆 Достижения</div>
   </div>
  </div>
  
@@ -152,7 +150,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div class="progress"><div class="fill" id="progress"></div></div>
   <div class="cardhead"><span class="muted" id="progressText">Готовность: 0%</span><span class="muted" id="workers">Бригада: 3</span></div>
   <button id="workBtn">🔨 Выполнить работу</button>
-  <button class="secondary" id="startBtn">Начать этап</button>
+  <button class="secondary" id="startBtn" disabled>Начать этап</button>
  </section>
 
  <div class="tabs">
@@ -207,7 +205,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 
  <section class="card" id="leaderboard" hidden>
   <h2>🏆 Рейтинг</h2>
-  <div id="leaderboardList"></div>
+  <div id="leaderboardList" style="margin-top:10px"></div>
  </section>
 
  <section class="card" id="finance" hidden>
@@ -243,6 +241,18 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 </div>
 <div class="toast" id="toast"></div>
 
+<!-- Скрытый экран мини-игры -->
+<div class="modal-overlay" id="minigameOverlay">
+ <div class="modal" style="text-align:center">
+  <h2>Нажми в зеленой зоне!</h2>
+  <div class="mg-track">
+   <div class="mg-target"></div>
+   <div class="mg-line" id="mgLine"></div>
+  </div>
+  <button id="mgStopBtn" style="padding:20px;font-size:18px">🔨 СТРОИТЬ</button>
+ </div>
+</div>
+
 <script>
 const API_URL = 'https://stroymagnat-server.zemskov-200523.workers.dev';
 const tg = window.Telegram?.WebApp;
@@ -255,7 +265,7 @@ const defaults = {
  workers:3, power:10, crew:false, mixer:false, crane:false, foreman:false,
  completed:0, quality:100, safety:100, projectType:'residential',
  dailyStreak:0, dailyClaimDate:null, lastWheelSpin:null, materials:0,
- achievements:[], techOwned:[], activeContract:null, debt:0, creditScore:100
+ achievements:[], techOwned:[], activeContract:null, debt:0, creditScore:100, workActions:0
 };
 let s = { ...defaults, ...JSON.parse(localStorage.getItem('stroymagnat_save')||'{}') };
 s.achievements = Array.isArray(s.achievements) ? s.achievements : [];
@@ -283,10 +293,9 @@ const ACHIEVEMENTS = [
 ];
 
 const WEATHERS = [
- { type:'sun', name:'Солнечно', mult:1.1, icon:'☀️', class:'' },
- { type:'clear', name:'Ясно', mult:1.0, icon:'⛅', class:'' },
- { type:'rain', name:'Дождь', mult:0.7, icon:'🌧️', class:'' },
- { type:'snow', name:'Снег', mult:0.8, icon:'❄️', class:'' }
+ { type:'sun', name:'Солнечно', mult:1.1, icon:'☀️' },
+ { type:'clear', name:'Ясно', mult:1.0, icon:'⛅' },
+ { type:'rain', name:'Дождь', mult:0.7, icon:'🌧️' }
 ];
 const SEASONS = [
  { name:'Зима', mult:0.9, icon:'❄️', class:'winter' },
@@ -298,27 +307,19 @@ const SEASONS = [
 let currentWeather = WEATHERS[1];
 let currentSeason = SEASONS[0];
 let lastCashValue = null;
+let isWorking = false;
 
 // === СИСТЕМА ===
 function getSeason(){ return SEASONS[Math.floor(new Date().getMonth()/3)]; }
-function getWeather(){ 
- const hour = new Date().getHours();
- if(hour > 22 || hour < 6) return WEATHERS[3]; // Snow at night
- return WEATHERS[Math.floor(Math.random() * 3)]; // Random day
-}
-
 function updateEnv(){
  currentSeason = getSeason();
- // Weather changes daily based on date string hash
  const todayHash = new Date().toDateString().split('').reduce((a,b)=>a+b.charCodeAt(0),0);
  currentWeather = WEATHERS[todayHash % 3];
  
  document.getElementById('envSeason').innerHTML = `${currentSeason.icon} ${currentSeason.name} (${Math.round((currentSeason.mult-1)*100)}%)`;
  document.getElementById('envWeather').innerHTML = `${currentWeather.icon} ${currentWeather.name} (${Math.round((currentWeather.mult-1)*100)}%)`;
  document.getElementById('sceneWeatherIcon').textContent = currentWeather.icon;
- 
- const scene = document.getElementById('constructionScene');
- scene.className = 'scene ' + currentSeason.class;
+ document.getElementById('constructionScene').className = 'scene ' + currentSeason.class;
 }
 
 // === HAPTIC & TOAST ===
@@ -333,10 +334,9 @@ function toast(t){
 }
 
 // === MINI-GAME ===
-let mgAnimFrame = null, mgPos = 0, mgDir = 1, mgResolve = null;
+let mgAnimFrame = null, mgPos = 0, mgDir = 1;
 function playMinigame(){
  return new Promise(resolve => {
-  mgResolve = resolve;
   const overlay = document.getElementById('minigameOverlay');
   const line = document.getElementById('mgLine');
   overlay.classList.add('show');
@@ -355,17 +355,9 @@ function playMinigame(){
    cancelAnimationFrame(mgAnimFrame);
    overlay.classList.remove('show');
    let mult = 0.5;
-   if(mgPos >= 40 && mgPos <= 60){
-    mult = 2.0; // PERFECT
-    toast('ИДЕАЛЬНО! x2');
-    haptic('heavy');
-   } else if(mgPos >= 30 && mgPos <= 70){
-    mult = 1.0; // GOOD
-    toast('Хорошо');
-   } else {
-    mult = 0.5; // MISS
-    toast('Мимо!');
-   }
+   if(mgPos >= 40 && mgPos <= 60) mult = 2.0;
+   else if(mgPos >= 30 && mgPos <= 70) mult = 1.0;
+   haptic('heavy');
    resolve(mult);
   };
  });
@@ -373,9 +365,10 @@ function playMinigame(){
 
 // === РАБОТА ===
 async function doWork(){
- if(s.progress >= 100) return;
+ if(s.progress >= 100 || isWorking) return;
+ isWorking = true;
+ document.getElementById('workBtn').disabled = true;
  
- // Mini-game
  const mult = await playMinigame();
  
  const basePower = s.power + (s.crane ? 10 : 0);
@@ -389,24 +382,41 @@ async function doWork(){
  let gain = Math.round(basePower * envMult * techBonus * mult);
  gain = Math.max(1, gain);
  
- // Cost
  let cost = 10 + s.workers * 2;
  if(s.materials > 0){ s.materials -= 5; cost = Math.round(cost * 0.5); }
  
- if(s.cash < cost){ toast('Нет денег на материалы'); return; }
+ if(s.cash < cost){ toast('Нет денег на материалы'); isWorking=false; render(); return; }
  
  s.cash -= cost;
  s.progress = Math.min(100, s.progress + gain);
- if(!s.workActions) s.workActions = 0;
- s.workActions++;
+ s.workActions = (s.workActions||0) + 1;
+ 
+ if(mult === 2.0) toast(`ИДЕАЛЬНО! +${gain}% к прогрессу`);
+ else if(mult === 1.0) toast(`Хорошо! +${gain}% к прогрессу`);
+ else toast(`Слабо... +${gain}% к прогрессу`);
  
  checkAchievements();
+ isWorking = false;
+ render();
+ save();
+}
+
+// === ПОКУПКА УЛУЧШЕНИЙ ===
+function buy(key, cost, power, workers=0){
+ if(s[key]) return;
+ if(s.cash < cost){ toast('Недостаточно средств'); return; }
+ s.cash -= cost;
+ s[key] = true;
+ s.power += power;
+ s.workers += workers;
+ toast('Покупка оформлена');
  render();
  save();
 }
 
 // === РЕНДЕР ===
 function render(){
+ if(isNaN(s.progress)) s.progress = 0;
  document.getElementById('cash').textContent = fmt(s.cash)+' ₽';
  document.getElementById('rep').textContent = s.rep+' ★';
  document.getElementById('progress').style.width = s.progress+'%';
@@ -421,7 +431,7 @@ function render(){
  document.getElementById('econCash').textContent = fmt(s.cash)+' ₽';
  document.getElementById('econDebt').textContent = fmt(s.debt)+' ₽';
  
- document.getElementById('workBtn').disabled = s.progress >= 100;
+ document.getElementById('workBtn').disabled = s.progress >= 100 || isWorking;
  document.getElementById('startBtn').disabled = s.progress < 100;
  
  // Tech Collection
@@ -433,7 +443,7 @@ function render(){
   d.className = 'upgrade';
   d.innerHTML = `<b>${t.icon} ${t.name}</b><small>+${t.bonus*100}% к работе</small>
    <button class="${owned?'secondary':''}" ${owned?'disabled':''}>${owned?'Есть ✓':fmt(t.cost)+' ₽'}</button>`;
-  if(!owned) d.querySelector('button').onclick = ()=>{ if(s.cash>=t.cost){ s.cash-=t.cost; s.techOwned.push(t.id); render(); save(); toast('Куплено!'); }};
+  if(!owned) d.querySelector('button').onclick = ()=>{ if(s.cash>=t.cost){ s.cash-=t.cost; s.techOwned.push(t.id); render(); save(); toast('Куплено!'); }}; else { d.querySelector('button').onclick = ()=>{}; }
   tGrid.append(d);
  });
 
@@ -474,7 +484,6 @@ function render(){
  animateCash();
 }
 
-// Перехватчик анимации денег
 function animateCash(){
  const el = document.getElementById('cash');
  const cur = Math.round(s.cash);
@@ -505,8 +514,6 @@ document.querySelectorAll('.tabs button').forEach(btn => {
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   const tab = btn.dataset.tab;
-  
-  // Hide all main sections
   document.getElementById('company').hidden = tab !== 'company';
   document.getElementById('map').hidden = tab !== 'map';
   document.getElementById('upgrades').hidden = tab !== 'upgrades';
@@ -546,34 +553,23 @@ function showAchievements(){
 document.getElementById('spinBtn').onclick = ()=>{
  const today = new Date().toDateString();
  if(s.lastWheelSpin === today) return;
- s.lastWheelSpin = today;
- save();
- 
+ s.lastWheelSpin = today; save();
  const wheelHtml = `<div class="modal-icon">🎡</div><h2>Крути!</h2>
-  <div class="wheel-container">
-   <div class="wheel-arrow"></div>
-   <div class="wheel" id="wheelEl"></div>
-  </div>`;
+  <div class="wheel-container"><div class="wheel-arrow"></div><div class="wheel" id="wheelEl"></div></div>`;
  showModal(wheelHtml, 'Закрыть');
  
  const wheel = document.getElementById('wheelEl');
  const prizes = [100, 500, 1000, 0, 2000, 0, 500, 5000];
- const deg = 1800 + Math.random() * 360; // Min 5 turns
- 
+ const deg = 1800 + Math.random() * 360;
  wheel.style.transform = `rotate(${deg}deg)`;
  haptic('heavy');
  
  setTimeout(()=>{
   const index = Math.floor((deg % 360) / 45);
   const prize = prizes[index];
-  if(prize > 0){
-   s.cash += prize;
-   toast(`Выиграл ${prize} ₽!`);
-  } else {
-   toast('Повезет в следующий раз');
-  }
-  render();
-  save();
+  if(prize > 0){ s.cash += prize; toast(`Выиграл ${prize} ₽!`); }
+  else { toast('Повезет в следующий раз'); }
+  render(); save();
  }, 4200);
 };
 
@@ -593,13 +589,14 @@ document.getElementById('dailyClaimBtn').onclick = ()=>{
 document.getElementById('workBtn').onclick = doWork;
 document.getElementById('startBtn').onclick = ()=>{
  if(s.progress < 100) return;
- const loc = MAP_LOCATIONS.find(l => l.id === s.projectType);
+ const loc = MAP_LOCATIONS.find(l => l.id === s.projectType) || MAP_LOCATIONS[0];
  const income = Math.round(loc.revenue * 0.2);
  s.cash += income;
  s.stage++;
  if(s.stage >= 5){
   s.completed++; s.stage = 0; s.progress = 0; s.rep += 2;
   toast(`Объект сдан! +${fmt(income)} ₽`);
+  showModal(`<div class="modal-icon">🎉</div><h2>Объект сдан!</h2><div class="modal-text">Вы получили ${fmt(income)} ₽ и +2 репутации.</div>`, 'Отлично');
  } else {
   s.progress = 0;
   toast(`Этап сдан. +${fmt(income)} ₽`);
@@ -607,6 +604,12 @@ document.getElementById('startBtn').onclick = ()=>{
  checkAchievements();
  render(); save();
 };
+
+// === ПРИВЯЗКА УЛУЧШЕНИЙ ===
+document.getElementById('crewBtn').onclick = ()=>buy('crew',900,5,2);
+document.getElementById('mixerBtn').onclick = ()=>buy('mixer',1400,5);
+document.getElementById('craneBtn').onclick = ()=>buy('crane',3000,10);
+document.getElementById('foremanBtn').onclick = ()=>buy('foreman',1800,5);
 
 // === ЧАТ, РЕЙТИНГ, БАНК ===
 async function loadLeaderboard(){
@@ -619,9 +622,7 @@ async function loadLeaderboard(){
    list.innerHTML = data.players.map(p => `<div class="upgrade" style="margin-bottom:6px">
     <div style="display:flex;justify-content:space-between"><b>${p.position}. ${p.name}</b><span class="gold">${fmt(p.cash)} ₽</span></div>
     <small>${p.company} · ${p.rep} ★</small></div>`).join('');
-  } else {
-   list.innerHTML = '<div class="muted">Пока никого нет.</div>';
-  }
+  } else { list.innerHTML = '<div class="muted">Пока никого нет.</div>'; }
  } catch(e){ list.innerHTML = '<div class="muted">Ошибка сети</div>'; }
 }
 
@@ -657,20 +658,7 @@ function save(){
 // === СТАРТ ===
 render();
 initCloud().then(()=>render());
-setInterval(updateEnv, 60000); // Update weather every min
+setInterval(updateEnv, 60000);
 </script>
-
-<!-- Скрытый экран мини-игры -->
-<div class="modal-overlay" id="minigameOverlay">
- <div class="modal" style="text-align:center">
-  <h2>Нажми в зеленой зоне!</h2>
-  <div class="mg-track">
-   <div class="mg-target"></div>
-   <div class="mg-line" id="mgLine"></div>
-  </div>
-  <button id="mgStopBtn" style="padding:20px;font-size:18px">🔨 СТРОИТЬ</button>
- </div>
-</div>
-
 </body>
 </html>

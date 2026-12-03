@@ -58,8 +58,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .map-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px;background:rgba(0,0,0,.2);padding:10px;border-radius:12px;border:1px solid var(--border)}
 .map-cell{aspect-ratio:1;background:rgba(255,255,255,.05);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px}
 .map-cell.built{background:rgba(74,222,128,.2);border:1px solid rgba(74,222,128,.3)}
-.map-rivals{margin-top:15px}
-.rival-map-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
 
 .project-card{background:var(--glass2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;transition:border-color .2s}
 .project-card.locked{opacity:.7;border-color:#552222}
@@ -71,6 +69,10 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 
 .tender-card{background:linear-gradient(135deg,rgba(255,194,71,.1),rgba(255,154,60,.05));border:1px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px;position:relative;overflow:hidden}
 .tender-timer{position:absolute;top:8px;right:8px;font-size:10px;background:var(--red);color:#fff;padding:3px 8px;border-radius:100px;font-weight:700}
+.rival-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.rival-row:last-child{border-bottom:0}
+.rival-row.me{color:var(--gold);font-weight:800}
+.rival-icon{font-size:20px;margin-right:8px}
 
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:100;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(10,15,22,.9);backdrop-filter:blur(24px);border-top:1px solid var(--border);padding:8px 4px calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
 .tabs button{background:transparent;border:0;box-shadow:none;color:var(--muted);font-size:10px;font-weight:700;padding:8px 4px;margin:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
@@ -134,7 +136,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div class="env-item" id="envWeather">☀️ Ясно (+10%)</div>
  </div>
 
- <!-- 3D КОНТЕЙНЕР -->
  <div class="scene-container" id="sceneContainer">
   <canvas id="webgl-canvas"></canvas>
   <div class="site-label" id="sceneLabel">УЧАСТОК · ПОДГОТОВКА</div>
@@ -162,7 +163,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div id="projectList" style="margin-top:12px"></div>
  </section>
 
- <!-- КАРТА -->
  <section class="card" id="map" hidden>
   <h2>🗺️ Карта застройки</h2>
   <p class="muted">Твой город и успехи конкурентов.</p>
@@ -170,7 +170,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <div class="cardhead" style="margin-top:15px"><h3>🏙️ Мой город</h3><span class="muted" id="myCityCount">0 зданий</span></div>
   <div class="map-grid" id="myCityGrid"></div>
 
-  <div class="cardhead" style="margin-top:20px"><h3>🏢 Города конкурентов</h3><span class="muted">Топ игроков</span></div>
+  <div class="cardhead" style="margin-top:20px"><h3>🏢 Города конкурентов (NPC)</h3><span class="muted">Топ игроков</span></div>
   <div class="map-rivals" id="rivalsMapList"></div>
  </section>
 
@@ -200,12 +200,15 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   <h2>⚔️ Тендеры и конкуренты</h2>
   <p class="muted">Срочные заказы — их надо выхватывать у конкурентов. Победа даёт большой куш.</p>
   <div id="tendersList" style="margin-top:12px"></div>
-  <h3 style="font-size:14px;margin:16px 0 8px">🏆 Рейтинг компаний</h3>
+  
+  <h3 style="font-size:14px;margin:16px 0 8px">🏆 Рейтинг игроков (Онлайн)</h3>
+  <div id="onlineLeaderboard" class="muted">Загрузка...</div>
+  
+  <h3 style="font-size:14px;margin:20px 0 8px">🏢 Локальные конкуренты</h3>
   <div id="rivalsList"></div>
-  <button class="secondary" id="refreshRivals" style="margin-top:10px">🔄 Обновить рейтинг</button>
  </section>
 
- <!-- КОМПАНИЯ (переехала в модалку) -->
+ <!-- КОМПАНИЯ (скрыта, вызывается через модалку) -->
  <section class="card" id="companyModalSection" hidden>
   <h2>📋 Твоя компания</h2>
   <div class="grid" style="margin-top:10px">
@@ -230,14 +233,6 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
   </div>
  </section>
 
- <!-- ЧАТ (МОДАЛКА) -->
- <section class="card" id="chatSection" style="display:none;">
-  <div class="cardhead"><h2>💬 Глобальный чат</h2><span class="muted" id="chatStatus">Загрузка...</span></div>
-  <div id="chatMessages"></div>
-  <input type="text" id="chatInput" maxlength="300" placeholder="Написать..." style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:#fff;margin-bottom:8px;outline:none">
-  <button id="sendChatBtn">📩 Отправить</button>
- </section>
-
  <section class="card" id="finance" hidden>
   <h2>💰 Финансовый отчёт</h2>
   <div class="grid" style="margin-bottom:12px">
@@ -259,7 +254,7 @@ button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
  </section>
 
  <div class="notice" style="text-align:center;font-size:11px;color:var(--muted);padding:12px">
-  Версия 3.1 · <span id="cloudStatus">Загрузка...</span>
+  Версия 3.2 · <span id="cloudStatus">Загрузка...</span>
  </div>
 </div>
 
@@ -459,36 +454,29 @@ function updateScene(){
 }
 
 function renderMap() {
- // Мой город
  const myGrid = document.getElementById('myCityGrid');
  const myCount = s.completed;
  document.getElementById('myCityCount').textContent = `${myCount} зданий`;
  myGrid.innerHTML = '';
- // Рисуем сетку 6x3 = 18 ячеек
  for(let i=0; i<18; i++){
   const cell = document.createElement('div');
   cell.className = 'map-cell' + (i < myCount ? ' built' : '');
   if(i < myCount) {
-   // Чередуем иконки для разнообразия
    const icons = ['🏠', '🏢', '🏭', '🏫', '🏬'];
    cell.textContent = icons[i % icons.length];
   }
   myGrid.appendChild(cell);
  }
 
- // Города конкурентов (берем из RIVALS, но можно и с сервера)
  const rList = document.getElementById('rivalsMapList');
  rList.innerHTML = '';
- 
- // Добавляем себя
  const allRivals = [...RIVALS];
  allRivals.sort((a,b)=>b.baseScore-a.baseScore);
 
  allRivals.forEach((r, i) => {
-  // Имитация количества зданий у конкурента (на основе их очков)
   const builtCount = Math.floor(r.baseScore / 10);
   const row = document.createElement('div');
-  row.className = 'rival-map-row';
+  row.className = 'rival-row';
   row.innerHTML = `
    <div><b>${r.icon} ${r.name}</b></div>
    <div style="color:var(--gold);font-weight:800;font-size:16px">${builtCount} 🏢</div>
@@ -700,8 +688,31 @@ function attemptTender(idx){
  }
 }
 
+async function loadLeaderboard() {
+ const list = document.getElementById('onlineLeaderboard');
+ if(!list) return;
+ if(!initData) { list.innerHTML = '<p class="muted">❌ Нет доступа к Telegram</p>'; return; }
+ list.innerHTML = '<p class="muted">Загрузка...</p>';
+ try {
+  const res = await fetch(API_URL + '/api/leaderboard', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ initData }) });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if (data.players && data.players.length) {
+    list.innerHTML = data.players.map(p => `
+      <div class="rival-row ${p.name===s.companyName?'me':''}">
+        <span><span class="rival-icon">👤</span>${p.position}. ${p.name}</span>
+        <b>${fmt(p.cash)} ₽</b>
+      </div>
+    `).join('');
+  } else {
+    list.innerHTML = '<p class="muted">Пока никого нет в рейтинге.</p>';
+  }
+ } catch(e) {
+  list.innerHTML = '<p class="muted" style="color:var(--red)">Ошибка загрузки: ' + e.message + '</p>';
+ }
+}
+
 function renderRivals(){
- generateTenders();
  const myScore = s.rep*10 + s.completed*5 + Math.floor(s.cash/1000);
  const all = RIVALS.map(r=>({ ...r, score: r.baseScore + Math.floor(Math.sin(Date.now()/86400000 + r.baseScore)*15) }));
  all.push({ name:s.companyName, icon:'👤', score:myScore, me:true });
@@ -735,34 +746,41 @@ document.querySelectorAll('.tabs button').forEach(btn=>{
    document.getElementById(id).hidden = id !== tab;
   });
   if(tab === 'map') renderMap();
+  if(tab === 'competition') { renderTenders(); loadLeaderboard(); }
  };
 });
 
-function showModal(html, btnText='Ок', action=null){
- document.getElementById('modalBody').innerHTML = html;
+function showModal(html, btnText='Ок', onClose=null){
+ const overlay = document.getElementById('modalOverlay');
+ const body = document.getElementById('modalBody');
+ body.innerHTML = html;
  document.getElementById('modalBtn').textContent = btnText;
- document.getElementById('modalOverlay').classList.add('show');
- document.getElementById('modalBtn').onclick = ()=>{
-  document.getElementById('modalOverlay').classList.remove('show');
-  if(action) action();
+ overlay.classList.add('show');
+ 
+ const close = () => {
+  overlay.classList.remove('show');
+  body.innerHTML = '';
+  if(onClose) onClose();
+ };
+ 
+ document.getElementById('modalBtn').onclick = close;
+ overlay.onclick = (e) => {
+  if(e.target === overlay) close();
  };
 }
 
 function showCompanyModal() {
  const content = document.getElementById('companyModalSection').innerHTML;
- // Remove the hidden attribute for the modal clone
  showModal(content, 'Закрыть');
- // Need to re-bind events because innerHTML cloned the elements
+ 
  const modalBody = document.getElementById('modalBody');
  modalBody.querySelector('#spinBtn').onclick = document.getElementById('spinBtn').onclick;
  modalBody.querySelector('#dailyClaimBtn').onclick = document.getElementById('dailyClaimBtn').onclick;
  modalBody.querySelector('#notifyToggleBtn').onclick = document.getElementById('notifyToggleBtn').onclick;
  
- // Re-render upgrades inside modal
  const uGrid = modalBody.querySelector('#upgradesList');
  const originalGrid = document.getElementById('upgradesList');
  uGrid.innerHTML = originalGrid.innerHTML;
- // Rebind crew buttons
  uGrid.querySelectorAll('button').forEach((btn, idx) => {
    if(idx === 0) btn.onclick = buyCrew;
    else btn.onclick = ()=>buyStaticUpgrade(STATIC_UPGRADES[idx-1]);
@@ -883,19 +901,20 @@ document.getElementById('insureBtn').onclick = ()=>{
 
 // === ЧАТ (МОДАЛКА) ===
 function toggleChat() {
- const sec = document.getElementById('chatSection');
- const isHidden = sec.style.display === 'none';
+ const overlay = document.getElementById('modalOverlay');
+ if (overlay.classList.contains('show') && document.getElementById('chatMessages')) {
+   // Если чат уже открыт, закрываем его
+   document.getElementById('modalBtn').click();
+   return;
+ }
  
- if(isHidden) {
-  // Клонируем чат в модалку
-  showModal(`<div class="cardhead"><h2>💬 Глобальный чат</h2><span class="muted" id="chatStatus">Загрузка...</span></div>
+ showModal(`<div class="cardhead"><h2>💬 Чат</h2><span class="muted" id="chatStatus">Загрузка...</span></div>
   <div id="chatMessages"></div>
   <input type="text" id="chatInput" maxlength="300" placeholder="Написать..." style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:#fff;margin-bottom:8px;outline:none">
   <button id="sendChatBtn">📩 Отправить</button>`, 'Закрыть', () => {
    if(chatTimer) { clearInterval(chatTimer); chatTimer = null; }
   });
   
-  document.getElementById('sendChatBtn').onclick = document.getElementById('sendChatBtn').onclick; // rebind
   document.getElementById('sendChatBtn').onclick = async ()=>{
    const input = document.getElementById('chatInput');
    const msg = input.value.trim();
@@ -908,30 +927,38 @@ function toggleChat() {
   };
   
   loadChat();
+  if(chatTimer) clearInterval(chatTimer);
   chatTimer = setInterval(loadChat, 5000);
- } else {
-  document.getElementById('modalOverlay').classList.remove('show');
-  if(chatTimer) { clearInterval(chatTimer); chatTimer = null; }
- }
 }
 
 async function loadChat(){
- if(!initData) return;
+ const status = document.getElementById('chatStatus');
+ const list = document.getElementById('chatMessages');
+ if(!list) return;
+ 
+ if(!initData){ 
+   if(status) status.textContent = '❌ Нет данных Telegram';
+   list.innerHTML = '<div class="muted" style="text-align:center;padding:20px">Открой игру через бота</div>';
+   return; 
+ }
+
  try{
   const res = await fetch(API_URL+'/api/chat/list', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ initData }) });
-  if(!res.ok) throw new Error('net');
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  
   const data = await res.json();
-  const list = document.getElementById('chatMessages');
-  if(!list) return;
   if(data.messages && data.messages.length){
    list.innerHTML = data.messages.map(m=>`<div class="chat-msg"><b>${m.name} (${m.company})</b>${m.message}</div>`).join('');
    list.scrollTop = list.scrollHeight;
-   document.getElementById('chatStatus').textContent = 'Онлайн';
+   if(status) status.textContent = '🟢 Онлайн';
   } else {
    list.innerHTML = '<div class="muted" style="text-align:center;padding:20px">Пока тихо...</div>';
-   document.getElementById('chatStatus').textContent = 'Онлайн (0)';
+   if(status) status.textContent = '🟢 Онлайн (0)';
   }
- } catch(e){ document.getElementById('chatStatus').textContent = '⚠️ Ошибка'; }
+ } catch(e){ 
+   if(status) status.textContent = '⚠️ Ошибка сети';
+   list.innerHTML = '<div class="muted" style="text-align:center;padding:20px;color:var(--red)">Не удалось загрузить сообщения</div>';
+ }
 }
 
 document.getElementById('notifyToggleBtn').onclick = async ()=>{
@@ -941,10 +968,8 @@ document.getElementById('notifyToggleBtn').onclick = async ()=>{
  } catch(e){ toast('Ошибка'); }
 };
 
-document.getElementById('refreshRivals').onclick = ()=>{ renderRivals(); toast('Рейтинг обновлён'); };
-
 // ======================================================
-// 3D ДВИЖОК (Three.js) - УЛУЧШЕННЫЙ
+// 3D ДВИЖОК (Three.js)
 // ======================================================
 class Scene3D {
  constructor() {
@@ -963,7 +988,6 @@ class Scene3D {
   this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   this.renderer.shadowMap.enabled = true;
   
-  // Свет
   this.ambient = new THREE.AmbientLight(0xffffff, 0.6);
   this.scene.add(this.ambient);
   
@@ -974,7 +998,6 @@ class Scene3D {
   this.sunLight.shadow.mapSize.height = 1024;
   this.scene.add(this.sunLight);
   
-  // Земля
   const groundGeo = new THREE.PlaneGeometry(30, 30);
   this.groundMat = new THREE.MeshStandardMaterial({ color: 0x4a5e3a, roughness: 1 });
   this.ground = new THREE.Mesh(groundGeo, this.groundMat);
@@ -1002,42 +1025,35 @@ class Scene3D {
   const yellow = new THREE.MeshStandardMaterial({ color: 0xffc247, metalness: 0.3, roughness: 0.7 });
   const gray = new THREE.MeshStandardMaterial({ color: 0x555555 });
   
-  // База
   const base = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 1), gray);
   base.position.set(6, 0.25, 4);
   base.castShadow = true;
   base.receiveShadow = true;
   group.add(base);
   
-  // Башня
   const towerGeo = new THREE.BoxGeometry(0.4, 10, 0.4);
   const tower = new THREE.Mesh(towerGeo, yellow);
   tower.position.set(6, 5, 4);
   tower.castShadow = true;
   group.add(tower);
   
-  // Вращающаяся часть
   const pivot = new THREE.Group();
-  pivot.position.set(6, 10, 4); // Вершина башни
+  pivot.position.set(6, 10, 4);
   
-  // Стрела (Jib)
   const jib = new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 0.3), yellow);
-  jib.position.set(2.5, 0, 0); // Смещена вправо от центра
+  jib.position.set(2.5, 0, 0);
   jib.castShadow = true;
   pivot.add(jib);
   
-  // Противовес
   const counterJib = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, 0.3), yellow);
   counterJib.position.set(-1.5, 0, 0);
   counterJib.castShadow = true;
   pivot.add(counterJib);
   
-  // Кабина
   const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshStandardMaterial({ color: 0x333333 }));
   cabin.position.set(0, -0.4, 0);
   pivot.add(cabin);
   
-  // Трос и крюк
   const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 4), new THREE.MeshStandardMaterial({ color: 0x222222 }));
   cable.position.set(4, -2, 0);
   pivot.add(cable);
@@ -1090,7 +1106,6 @@ class Scene3D {
  
  createFloor(index, projectId) {
   const floorHeight = 0.8;
-  // Основной блок
   const geo = new THREE.BoxGeometry(3.2, floorHeight, 3.2);
   
   let wallColor = 0x8fa3ab;
@@ -1106,7 +1121,6 @@ class Scene3D {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   
-  // Добавляем окна (просто темные вставки)
   const windowGeo = new THREE.BoxGeometry(3.3, floorHeight * 0.5, 3.3);
   const windowMat = new THREE.MeshStandardMaterial({ color: windowColor, roughness: 0.2, metalness: 0.8 });
   const windowMesh = new THREE.Mesh(windowGeo, windowMat);
@@ -1144,10 +1158,8 @@ class Scene3D {
   const time = this.clock.getElapsedTime();
   
   if (this.crane) {
-   // Вращаем всю верхнюю часть (pivot)
    this.crane.userData.pivot.rotation.y = Math.sin(time * 0.3) * 1.5;
    
-   // Крюк качается вверх-вниз
    const hookY = Math.sin(time * 2) * 1.5 - 2;
    this.crane.userData.hook.position.y = hookY;
    this.crane.userData.cable.scale.y = (hookY + 4) / 4;

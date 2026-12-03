@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#172333">
+<title>СТРОЙМАГНАТ</title>
+<style>
+:root{--bg:#101923;--panel:#1b2938;--panel2:#243548;--gold:#ffbf47;--green:#57d69a;--muted:#a9bacb;--text:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101923,#152536);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:520px;margin:auto;padding:16px 14px 34px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-weight:950;letter-spacing:1px;font-size:19px}.logo span{color:var(--gold)}.level{font-size:12px;color:var(--muted);background:#26384a;padding:7px 10px;border-radius:20px}
+.moneybar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.stat{background:var(--panel);padding:12px;border:1px solid #304357;border-radius:14px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{font-size:20px}.gold{color:var(--gold)}
+.scene{background:linear-gradient(#8fc7df 0 52%,#829b73 52%);border-radius:18px;height:220px;position:relative;overflow:hidden;border:1px solid #425a6c;margin-bottom:14px}
+.sun{position:absolute;right:28px;top:20px;width:35px;height:35px;border-radius:50%;background:#ffe5a0;box-shadow:0 0 35px #fff0a8}
+.cloud{position:absolute;top:38px;left:34px;color:#fff;font-size:32px;opacity:.85}
+.city{position:absolute;bottom:75px;left:0;right:0;height:80px;display:flex;align-items:end;gap:7px;padding:0 12px}
+.building{background:#d9e1e2;border:3px solid #aebfc2;position:relative;width:52px;box-shadow:inset -8px 0 #bac9cb}
+.building:before{content:"";position:absolute;inset:9px 6px;background:repeating-linear-gradient(90deg,#6e9aab 0 7px,transparent 7px 13px),repeating-linear-gradient(0deg,transparent 0 13px,#d9e1e2 13px 17px)}
+.b1{height:48px}.b2{height:72px}.b3{height:58px}
+.scene.office .building{background:#b8d5dc;border-color:#789eaa;box-shadow:inset -9px 0 #8eb5c0}.scene.office .building:before{background:repeating-linear-gradient(90deg,#397d99 0 9px,transparent 9px 13px),repeating-linear-gradient(0deg,transparent 0 12px,#d9e1e2 12px 15px)}
+.scene.industrial .building{width:62px;background:#d6c6a5;border-color:#9c8c6b}.scene.industrial .b2{height:46px;width:95px}.scene.industrial .building:before{background:repeating-linear-gradient(90deg,#718c91 0 13px,transparent 13px 20px)}
+.projectChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.projectChoice{background:var(--panel2);border:1px solid #3b5064;border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer}.projectChoice strong{display:block;font-size:12px;margin-top:5px}.projectChoice small{font-size:10px;color:var(--muted)}.projectChoice.selected{border:2px solid var(--gold);padding:9px 5px;background:#34465a}
+.tabs{grid-template-columns:repeat(4,1fr)}
+.crane{position:absolute;bottom:75px;left:54%;height:130px;width:5px;background:#e6a62e;transform:skew(-2deg)}
+.crane:before{content:"";position:absolute;top:0;left:-42px;width:100px;height:5px;background:#e6a62e}
+.crane:after{content:"";position:absolute;top:0;left:48px;width:2px;height:47px;background:#e6a62e}
+.site{position:absolute;bottom:0;height:76px;left:0;right:0;background:repeating-linear-gradient(165deg,#b78c55 0 13px,#a77b48 13px 26px)}
+.site-label{position:absolute;bottom:12px;left:12px;background:#172333dd;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700}
+.card{background:var(--panel);border:1px solid #304357;border-radius:16px;padding:14px;margin-bottom:12px}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.card h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:12px}
+.progress{height:11px;background:#0d1721;border-radius:20px;overflow:hidden;margin:12px 0 8px}.fill{height:100%;width:0;background:linear-gradient(90deg,#39bd86,#a6e66d);transition:width .2s}
+button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:14px;cursor:pointer;color:#172333;background:var(--gold);width:100%;margin-top:8px}
+button:disabled{opacity:.42;cursor:not-allowed}.secondary{background:var(--panel2);color:var(--text);border:1px solid #40566c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.upgrade{background:var(--panel2);border:1px solid #3b5064;padding:11px;border-radius:12px}.upgrade b{display:block;font-size:13px;margin:5px 0}.upgrade small{color:var(--muted);font-size:11px}.upgrade button{font-size:12px;padding:9px 6px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.tabs button{margin:0;background:#243548;color:#dce7f1}.tabs button.active{background:var(--gold);color:#172333}
+.notice{font-size:11px;color:var(--muted);line-height:1.45;text-align:center;padding:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#eff8f2;color:#14251e;padding:11px 16px;border-radius:12px;font-weight:700;box-shadow:0 5px 25px #0006;display:none;max-width:90%;text-align:center}
+
+/* v0.6.1 — игровые выплаты, расходы и техника */
+/* Анимация строительных этапов сохранена из v0.5 */
+.work-visual{background:var(--panel);border:1px solid #304357;border-radius:16px;padding:13px;margin:0 0 12px}
+.work-visual-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.work-visual-head strong{font-size:14px}
+.phase-pill{font-size:10px;color:#172333;background:var(--gold);padding:5px 8px;border-radius:20px;font-weight:900;white-space:nowrap}
+.visual-yard{height:112px;margin-top:10px;border-radius:11px;position:relative;overflow:hidden;background:linear-gradient(#8fc7df 0 64%,#7d936d 64%);border:1px solid #40576a}
+.visual-ground{position:absolute;bottom:0;left:0;right:0;height:35px;background:repeating-linear-gradient(165deg,#b78c55 0 10px,#9c7547 10px 20px)}
+.excavation{position:absolute;left:19%;bottom:22px;width:62%;height:28px;background:#75583b;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);opacity:.95}
+.foundation-slab{position:absolute;left:18%;bottom:25px;width:64%;height:12px;background:#9aa7a7;border:2px solid #d5dddd;transform:scaleX(.05);transform-origin:left;transition:transform .65s ease}
+.formwork{position:absolute;left:25%;bottom:36px;width:50%;height:40px;border:5px solid #9a7045;border-bottom:0;opacity:0;transform:translateY(12px);transition:all .55s}
+.rebar{position:absolute;left:27%;bottom:37px;width:46%;height:34px;opacity:0;transition:opacity .45s;background:repeating-linear-gradient(90deg,transparent 0 8px,#59656a 8px 10px),repeating-linear-gradient(0deg,transparent 0 8px,#59656a 8px 10px)}
+.concrete-fill{position:absolute;left:27%;bottom:36px;width:46%;height:0;background:linear-gradient(90deg,#9ca8a7,#c2cbca);opacity:.9;transition:height .65s}
+.curing{position:absolute;left:20%;bottom:48px;width:60%;height:4px;background:#c9e8f1;opacity:0;transition:opacity .4s;box-shadow:0 0 10px #dff8ff}
+.visual-building{position:absolute;bottom:35px;left:35%;width:30%;height:0;background:repeating-linear-gradient(0deg,#c7d5d7 0 13px,#718d98 13px 16px);border:2px solid #879fa4;transition:height .7s ease}
+.visual-building:after{content:"";position:absolute;inset:5px;background:repeating-linear-gradient(90deg,transparent 0 12px,#608697 12px 16px)}
+.visual-roof{position:absolute;left:32%;bottom:calc(35px + 0px);width:36%;height:5px;background:#e4a52e;opacity:0;transition:all .5s}
+.visual-yard.office .visual-building{background:repeating-linear-gradient(0deg,#b7d4dc 0 13px,#397d99 13px 16px)}
+.visual-yard.industrial .visual-building{left:16%;width:68%;height:0;background:repeating-linear-gradient(90deg,#bcae8d 0 22px,#758d91 22px 26px);clip-path:polygon(0 20%,8% 0,92% 0,100% 20%,100% 100%,0 100%)}
+.visual-yard.industrial .visual-roof{left:14%;width:72%}
+.visual-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+.visual-step{height:5px;border-radius:8px;background:#34485a;transition:background .3s}
+.visual-step.done{background:#57d69a}
+.visual-caption{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}
+.visual-yard[data-phase="0"] .excavation{opacity:1}
+.visual-yard[data-phase="1"] .foundation-slab,.visual-yard[data-phase="2"] .foundation-slab,.visual-yard[data-phase="3"] .foundation-slab,.visual-yard[data-phase="4"] .foundation-slab{transform:scaleX(1)}
+.visual-yard[data-phase="1"] .formwork,.visual-yard[data-phase="2"] .formwork,.visual-yard[data-phase="3"] .formwork{opacity:1;transform:translateY(0)}
+.visual-yard[data-phase="2"] .rebar,.visual-yard[data-phase="3"] .rebar{opacity:1}
+.visual-yard[data-phase="3"] .concrete-fill{height:25px}
+.visual-yard[data-phase="4"] .curing{opacity:1}
+.visual-yard[data-phase="4"] .formwork{opacity:0}
+.visual-yard[data-phase="5"] .visual-building{height:55px}
+.visual-yard[data-phase="5"] .visual-roof{opacity:1;bottom:90px}
+.visual-yard[data-phase="6"] .visual-building{height:75px}
+.visual-yard[data-phase="6"] .visual-roof{opacity:1;bottom:110px}
+.visual-yard[data-phase="7"] .visual-building{height:92px}
+.visual-yard[data-phase="7"] .visual-roof{opacity:1;bottom:127px}
+.visual-yard[data-phase="8"] .visual-building{height:92px}
+@media(max-width:380px){.visual-steps{gap:3px}.visual-yard{height:100px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top"><div class="logo">🏗️ СТРОЙ<span>МАГНАТ</span></div><div class="level" id="level">Уровень 1</div></div>
+ <div class="moneybar">
+  <div class="stat"><small>КАПИТАЛ КОМПАНИИ</small><b class="gold" id="cash">2 500 ₽</b></div>
+  <div class="stat"><small>РЕПУТАЦИЯ</small><b id="rep">0 ★</b></div>
+ </div>
+ <section class="card">
+  <div class="cardhead"><h2>🏢 Выбери тип объекта</h2><span class="muted">Новый проект</span></div>
+  <p class="muted">У каждого объекта своя этажность, бюджет и выручка. Выбор доступен до начала работ.</p>
+  <div class="projectChoices">
+   <div class="projectChoice selected" data-project="residential"><div style="font-size:25px">🏙️</div><strong>Жилой дом</strong><small>12 этажей</small></div>
+   <div class="projectChoice" data-project="office"><div style="font-size:25px">🏢</div><strong>Бизнес-центр</strong><small>18 этажей</small></div>
+   <div class="projectChoice" data-project="industrial"><div style="font-size:25px">🏭</div><strong>Промобъект</strong><small>1 этаж · большой пролёт</small></div>
+  </div>
+ </section>
+ <div class="scene" id="constructionScene">
+  <div class="sun"></div><div class="cloud">☁</div>
+  <div class="city"><div class="building b1"></div><div class="building b2" id="mainTower"></div><div class="building b3"></div></div>
+  <div class="crane"></div><div class="site"></div>
+  <div class="site-label" id="sceneLabel">УЧАСТОК №1 · ПОДГОТОВКА</div>
+ </div>
+
+ <section class="work-visual" aria-label="Визуализация строительных работ">
+  <div class="work-visual-head"><strong>👷 Ход строительства</strong><span class="phase-pill" id="visualPhase">Подготовка основания</span></div>
+  <div class="visual-yard" id="visualYard" data-phase="0">
+   <div class="excavation"></div><div class="foundation-slab"></div><div class="formwork"></div><div class="rebar"></div><div class="concrete-fill"></div><div class="curing"></div><div class="visual-building"></div><div class="visual-roof"></div><div class="visual-ground"></div>
+  </div>
+  <div class="visual-steps" id="visualSteps"><span class="visual-step"></span><span class="visual-step"></span><span class="visual-step"></span><span class="visual-step"></span><span class="visual-step"></span></div>
+  <div class="visual-caption" id="visualCaption">Подготовка основания: планировка участка, разработка котлована и устройство песчано-щебёночной подготовки.</div>
+ </section>
+ <section class="card">
+  <div class="cardhead"><h2 id="projectName">Жилой дом «Старт»</h2><span class="muted" id="stage">Фундамент</span></div>
+  <div class="progress"><div class="fill" id="progress"></div></div>
+  <div class="cardhead"><span class="muted" id="progressText">Готовность: 0%</span><span class="muted" id="workers">Бригада: 3 чел.</span></div>
+  <button id="workBtn">🔨 Выполнить работу (+10%)</button>
+  <button class="secondary" id="startBtn">Начать следующий этап</button>
+ </section>
+ <section class="card" id="liveSite">
+  <div class="cardhead"><h2>🦺 Живая стройка</h2><span class="muted" id="floorCounter">Этажи: 0/12</span></div>
+  <p class="muted">Управляй площадкой: распределяй ресурсы, проходи проверки и принимай решения, которые влияют на прибыль и репутацию.</p>
+  <div class="grid">
+   <div class="upgrade"><small>КАЧЕСТВО РАБОТ</small><b id="quality">100%</b><small>Влияет на проверки</small></div>
+   <div class="upgrade"><small>БЕЗОПАСНОСТЬ</small><b id="safety">100%</b><small>Риск штрафов и остановки</small></div>
+  </div>
+  <div class="progress"><div class="fill" id="floorProgress"></div></div>
+  <div class="cardhead"><span class="muted" id="siteStatus">Площадка работает штатно</span><span class="muted" id="eventTimer">События случаются неожиданно</span></div>
+  <button class="secondary" id="inspectBtn">📋 Провести внутреннюю проверку · 250 ₽</button>
+  <div id="eventBox" class="upgrade" style="margin-top:10px">
+   <b>📨 Ситуация на объекте</b>
+   <small id="eventText">Прораб сообщает: можно ускорить темп или усилить контроль качества. Следи за состоянием площадки.</small>
+   <button id="eventChoice">Усилить контроль · 150 ₽</button>
+  </div>
+ </section>
+ <div class="tabs">
+  <button class="active" data-tab="company">Компания</button><button data-tab="upgrades">Улучшения</button><button data-tab="contracts">Контракты</button><button data-tab="shop">Магазин</button>
+ </div>
+ <section class="card" id="company">
+  <h2>📋 Твоя компания</h2>
+  <p class="muted">Небольшая бригада, первый объект и большие планы. Доведи дом до сдачи, чтобы получить прибыль.</p>
+  <div class="grid">
+   <div class="upgrade"><small>АКТИВНЫЙ ОБЪЕКТ</small><b>Жилой дом</b><small>1 очередь строительства</small></div>
+   <div class="upgrade"><small>РАБОЧИЕ</small><b id="workerCount">3 человека</b><small>Производительность бригады</small></div>
+   <div class="upgrade"><small>ВЫПОЛНЕНО ПОДРЯДОВ</small><b id="contractsDone">0</b><small>Контрактная история</small></div>
+  </div>
+ </section>
+ <section class="card" id="upgrades" hidden>
+  <h2>🚜 Развитие компании</h2><p class="muted">Покупай улучшения и технику или арендуй её под отдельный объект. Собственная техника выгоднее при долгой игре.</p>
+  <div class="grid">
+   <div class="upgrade"><div>👷</div><b>Дополнительная бригада</b><small>Работа приносит +5% за нажатие</small><button id="crewBtn">Нанять · 900 ₽</button></div>
+   <div class="upgrade"><div>🚚</div><b>Бетономешалка</b><small>Работа приносит +5% за нажатие</small><button id="mixerBtn">Купить · 1 400 ₽</button></div>
+   <div class="upgrade"><div>🏗️</div><b>Башенный кран</b><small>Работа приносит +10% за нажатие</small><button id="craneBtn">Купить · 3 000 ₽</button><button class="secondary" id="rentCraneBtn">Арендовать на объект · 700 ₽</button></div>
+   <div class="upgrade"><div>📐</div><b>Прораб с опытом</b><small>Работа приносит +5% за нажатие</small><button id="foremanBtn">Нанять · 1 800 ₽</button></div>
+  </div>
+ </section>
+ <section class="card" id="contracts" hidden>
+  <div class="cardhead"><h2>📑 Тендеры и конкуренты</h2><span class="muted">Рынок региона</span></div>
+  <p class="muted">Выбирай подряды по силам. Каждый контракт требует вложений, но приносит прибыль и репутацию после выполнения.</p>
+  <div class="upgrade">
+   <small>ГОРОДСКОЙ ЗАКАЗЧИК · МОНОЛИТНЫЕ РАБОТЫ</small>
+   <b>Жилой корпус «Речной» · 8 этажей</b>
+   <small>Вложения: 1 200 ₽ · Вознаграждение: 2 400 ₽ · Репутация: +1</small>
+   <button id="contract1">Взять контракт</button>
+  </div>
+  <div class="upgrade" style="margin-top:9px">
+   <small>ЧАСТНЫЙ ЗАКАЗЧИК · БЛАГОУСТРОЙСТВО</small>
+   <b>Двор жилого комплекса «Парк»</b>
+   <small>Вложения: 2 000 ₽ · Вознаграждение: 4 200 ₽ · Репутация: +2</small>
+   <button id="contract2">Взять контракт</button>
+  </div>
+  <div class="upgrade" style="margin-top:9px">
+   <small>ДЕВЕЛОПЕР · ПОДГОТОВКА ПЛОЩАДКИ</small>
+   <b>Промышленный парк «Север»</b>
+   <small>Вложения: 3 500 ₽ · Вознаграждение: 7 500 ₽ · Репутация: +3</small>
+   <button id="contract3">Взять контракт</button>
+  </div>
+  <h3 style="font-size:14px;margin:15px 0 7px">🏆 Рейтинг строительных компаний</h3>
+  <div class="log" id="rivals">
+   <div>1. МонолитГрупп — 18 ★</div><div>2. ГородСтрой — 13 ★</div><div id="playerRank">3. Твоя компания — 0 ★</div><div>4. ФундаментПро — 6 ★</div>
+  </div>
+  <p class="muted" style="margin-bottom:0">Соперники пока компьютерные. Онлайн-соревнования появятся после подключения сервера.</p>
+ </section>
+ <section class="card" id="shop" hidden>
+  <h2>⭐ Магазин Stars</h2>
+  <p class="muted">Здесь будут игровые наборы за Telegram Stars. Пока это демонстрационный экран — реальные платежи подключим после публикации Mini App и настройки бота.</p>
+  <div class="upgrade"><b>Стартовый набор</b><small>Игровая валюта и ускорение строительства</small><button disabled>⭐ 25 Stars · скоро</button></div>
+  <div class="upgrade" style="margin-top:9px"><b>Набор застройщика</b><small>Большой запас игровой валюты и техника</small><button disabled>⭐ 75 Stars · скоро</button></div>
+ </section>
+ <div class="notice">Версия 0.6.1 · игровая экономика: выплаты за этапы, расходы на переход к следующему этапу, аренда или покупка техники. Прогресс хранится в браузере на этом устройстве. Покупки за Stars пока не активны.</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const defaults={cash:2500,rep:0,progress:0,stage:0,workers:3,power:10,crew:false,mixer:false,crane:false,foreman:false,rentedCrane:false,completed:0,quality:100,safety:100,floors:0,siteEvent:0,contractsDone:0,contractsTaken:[],projectType:'residential'};
+let s={...defaults};
+try{const saved=JSON.parse(localStorage.getItem('stroymagnat_save')||'null');if(saved)s={...s,...saved}}catch(e){}
+const stages=['Фундамент','Монолитный каркас','Кладка стен','Кровля и фасад','Сдача объекта'];
+const costs=[0,700,1100,1500,2000];
+const names=['Жилой дом «Старт»','Жилой комплекс «Горизонт»','Бизнес-центр «Вектор»','Жилой квартал «Северный»'];
+const projectTypes={
+ residential:{name:'Жилой дом «Старт»',floors:12,cost:8000,revenue:12000,label:'ЖИЛОЙ ДОМ'},
+ office:{name:'Бизнес-центр «Вектор»',floors:18,cost:14500,revenue:22500,label:'БИЗНЕС-ЦЕНТР'},
+ industrial:{name:'Промышленный корпус «Север»',floors:1,cost:10500,revenue:18000,label:'ПРОМЫШЛЕННЫЙ ОБЪЕКТ'}
+};
+function project(){return projectTypes[s.projectType]||projectTypes.residential;}
+const fmt=n=>Math.floor(n).toLocaleString('ru-RU');
+function save(){localStorage.setItem('stroymagnat_save',JSON.stringify(s))}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',1900)}
+
+const visualPhases=[
+ {name:'Подготовка основания',caption:'Планировка участка, разработка котлована и устройство песчано-щебёночной подготовки.'},
+ {name:'Опалубка',caption:'Монтаж опалубочных щитов, установка подкосов и проверка геометрии перед армированием.'},
+ {name:'Армирование',caption:'Укладка арматурных стержней, вязка сеток и каркасов, установка фиксаторов защитного слоя.'},
+ {name:'Бетонирование',caption:'Приёмка бетонной смеси, укладка слоями, уплотнение глубинным вибратором и контроль отметок.'},
+ {name:'Уход за бетоном',caption:'Выдерживание бетона, контроль набора прочности и последующая распалубка.'}
+];
+function updateVisual(){
+ const yard=document.getElementById('visualYard');
+ const phaseLabel=document.getElementById('visualPhase');
+ const caption=document.getElementById('visualCaption');
+ const steps=[...document.querySelectorAll('.visual-step')];
+ yard.className='visual-yard '+s.projectType;
+ let phase=0, label=visualPhases[0].name, desc=visualPhases[0].caption, step=0;
+ if(s.stage===0){
+   step=Math.min(4,Math.floor(s.progress/20));
+   phase=step;
+   label=visualPhases[step].name;
+   desc=visualPhases[step].caption;
+ }else if(s.stage===1){
+   phase=5;step=4;label='Монолитный каркас';
+   const f=s.projectType==='industrial'?'монтаж каркаса и конструкций широкопролётного корпуса':`возведение монолитного каркаса: ${Math.max(0,Math.floor(s.progress/100*project().floors))} из ${project().floors} этажей`;
+   desc=f+'. Установка опалубки, армирование, бетонирование и контроль прочности выполняются по захваткам.';
+   if(s.progress>=100)phase=6;
+ }else if(s.stage===2){
+   phase=6;step=4;label='Кладка и перегородки';desc='Заполнение каркаса наружными стенами, кладка перегородок, устройство проёмов и подготовка под инженерные системы.';
+ }else if(s.stage===3){
+   phase=7;step=4;label='Кровля и фасад';desc='Устройство кровельного пирога, утепление, монтаж фасадной системы и заполнение оконных проёмов.';
+ }else{
+   phase=8;step=4;label='Приёмка и сдача';desc='Проверка качества, устранение замечаний, исполнительная документация и итоговая приёмка объекта.';
+ }
+ if(s.stage===0 && s.progress===100){phase=4;label='Бетон набирает прочность';desc='Этап завершён. Бетон выдержан, можно переходить к следующему циклу работ.'}
+ if(s.stage===1 && s.progress===100){phase=6;label='Каркас готов';desc='Монолитный каркас завершён. Далее — кладка стен и перегородок.'}
+ yard.dataset.phase=String(phase);
+ phaseLabel.textContent=label;
+ caption.textContent=desc;
+ steps.forEach((el,i)=>el.classList.toggle('done',i<=step));
+}
+
+function render(){
+ document.getElementById('cash').textContent=fmt(s.cash)+' ₽';document.getElementById('rep').textContent=s.rep+' ★';
+ document.getElementById('level').textContent='Уровень '+(1+Math.floor(s.rep/3));
+ document.getElementById('progress').style.width=s.progress+'%';document.getElementById('progressText').textContent='Готовность: '+s.progress+'%';
+ document.getElementById('stage').textContent=stages[s.stage];document.getElementById('workers').textContent='Бригада: '+s.workers+' чел.';
+ document.getElementById('workerCount').textContent=s.workers+' человек';
+ document.getElementById('quality').textContent=s.quality+'%';
+ document.getElementById('safety').textContent=s.safety+'%';
+ const maxFloors=project().floors;
+ const shownFloors=s.projectType==='industrial'?(s.stage>=2?1:0):(s.stage>1?maxFloors:(s.stage===1?Math.floor(s.progress/100*maxFloors):0));
+ s.floors=shownFloors;
+ document.getElementById('floorCounter').textContent=s.projectType==='industrial'?'Корпус: '+(shownFloors?'готов':'в работе'):'Этажи: '+shownFloors+'/'+maxFloors;
+ document.getElementById('floorProgress').style.width=(shownFloors/maxFloors*100)+'%';
+ document.getElementById('constructionScene').className='scene '+s.projectType;
+ document.querySelectorAll('.projectChoice').forEach(el=>el.classList.toggle('selected',el.dataset.project===s.projectType));
+ document.getElementById('projectName').textContent=project().name;
+ document.getElementById('siteStatus').textContent=s.safety<50?'⚠️ Повышенный риск на площадке':s.quality<60?'⚠️ Требуется контроль качества':'Площадка работает штатно';
+ document.getElementById('mainTower').style.height=(s.projectType==='industrial'?46:(58+Math.min(s.floors,maxFloors)*Math.min(8,105/maxFloors)))+'px';
+ document.getElementById('mainTower').style.width=s.projectType==='industrial'?'95px':'52px';
+ document.getElementById('sceneLabel').textContent='УЧАСТОК №'+(1+s.completed)+' · '+(s.progress===100?'ЭТАП ЗАВЕРШЁН':'СТРОИТЕЛЬСТВО');
+ document.getElementById('workBtn').textContent=s.progress===100?'✅ Этап готов':'🔨 Выполнить работу (+'+(s.power+(s.rentedCrane?10:0))+'%)';
+ document.getElementById('workBtn').disabled=s.progress===100;
+ document.getElementById('startBtn').textContent=s.stage===4?'🏁 Сдать объект':'Начать следующий этап';
+ document.getElementById('startBtn').disabled=s.progress!==100;
+ for(const [id,key,cost] of [['crewBtn','crew',900],['mixerBtn','mixer',1400],['craneBtn','crane',3000],['foremanBtn','foreman',1800]]){
+  const b=document.getElementById(id);b.disabled=s[key]||s.cash<cost;b.textContent=s[key]?'Куплено ✓':(id==='crewBtn'?'Нанять':id==='foremanBtn'?'Нанять':'Купить')+' · '+fmt(cost)+' ₽';
+ }
+ renderContracts();
+ updateVisual();
+ save();
+}
+document.getElementById('workBtn').onclick=()=>{
+ if(s.progress>=100)return;
+ s.progress=Math.min(100,s.progress+s.power+(s.rentedCrane?10:0));
+ if(s.stage===1 && s.progress>=Math.floor((s.floors+1)*100/12) && s.floors<12){s.floors++;toast('Возведён '+s.floors+' этаж!');}
+ // Small operational incidents make every session a little different.
+ if(Math.random()<0.12){
+   s.siteEvent++;
+   if(Math.random()<0.5){s.quality=Math.max(20,s.quality-5);toast('Замечание технадзора: проверь качество работ');}
+   else{s.safety=Math.max(20,s.safety-5);toast('Проверка безопасности: обнаружено нарушение');}
+ }
+ render()
+};
+document.getElementById('startBtn').onclick=()=>{
+ if(s.progress!==100)return;
+ if(s.stage<4){const stageIncome=[600,900,1200,1500][s.stage];const cost=costs[s.stage+1];if(s.cash+stageIncome<cost){toast('Не хватает денег даже с оплатой этапа');return}
+ s.cash+=stageIncome;s.cash-=cost;s.stage++;s.progress=0;s.rentedCrane=false;toast('Этап оплачен: +'+fmt(stageIncome)+' ₽ · расходы следующего этапа: '+fmt(cost)+' ₽');
+ }else{
+ const bonus=Math.round((s.quality+s.safety)/20)*100;
+ const payout=6500+bonus;
+ s.cash+=payout;s.rep+=(s.quality>=80&&s.safety>=80)?2:1;s.completed++;s.stage=0;s.progress=0;s.floors=0;
+ s.quality=Math.min(100,s.quality+10);s.safety=Math.min(100,s.safety+10);
+ toast('Объект сдан! Прибыль: '+fmt(payout)+' ₽');
+}
+ render();
+};
+function buy(key,cost,power,workers=0){if(s[key])return;if(s.cash<cost){toast('Недостаточно средств');return}s.cash-=cost;s[key]=true;s.power+=power;s.workers+=workers;toast('Покупка успешно оформлена');render()}
+
+document.getElementById('inspectBtn').onclick=()=>{
+ if(s.cash<250){toast('Не хватает 250 ₽ на проверку');return}
+ s.cash-=250;s.quality=Math.min(100,s.quality+12);s.safety=Math.min(100,s.safety+12);
+ toast('Проверка пройдена: качество и безопасность улучшены');render();
+};
+document.getElementById('eventChoice').onclick=()=>{
+ if(s.cash<150){toast('Не хватает 150 ₽');return}
+ s.cash-=150;s.quality=Math.min(100,s.quality+8);s.safety=Math.min(100,s.safety+4);
+ document.getElementById('eventText').textContent='Контроль усилен. Риски на площадке снижены, заказчик доволен вниманием к качеству.';
+ toast('Хорошее решение: площадка под контролем');render();
+};
+
+const contractData=[
+ {id:1,cost:1200,reward:2400,rep:1,label:'Контракт «Речной»'},
+ {id:2,cost:2000,reward:4200,rep:2,label:'Контракт «Парк»'},
+ {id:3,cost:3500,reward:7500,rep:3,label:'Контракт «Север»'}
+];
+function renderContracts(){
+ contractData.forEach(c=>{
+  const b=document.getElementById('contract'+c.id);
+  const done=s.contractsTaken.includes(c.id);
+  b.disabled=done||s.cash<c.cost;
+  b.textContent=done?'Выполнено ✓':(s.cash<c.cost?'Нужно '+fmt(c.cost)+' ₽':'Взять контракт · '+fmt(c.cost)+' ₽');
+ });
+ const rank=document.getElementById('playerRank');
+ if(rank)rank.textContent='3. Твоя компания — '+s.rep+' ★';
+ const cd=document.getElementById('contractsDone');if(cd)cd.textContent=s.contractsDone;
+}
+contractData.forEach(c=>{
+ document.getElementById('contract'+c.id).onclick=()=>{
+  if(s.contractsTaken.includes(c.id))return;
+  if(s.cash<c.cost){toast('Для контракта нужно '+fmt(c.cost)+' ₽');return;}
+  s.cash-=c.cost;
+  s.cash+=c.reward;
+  s.rep+=c.rep;
+  s.contractsTaken.push(c.id);
+  s.contractsDone++;
+  toast(c.label+' выполнен! Прибыль '+fmt(c.reward-c.cost)+' ₽');
+  render();
+ };
+});
+
+document.getElementById('crewBtn').onclick=()=>buy('crew',900,5,2);
+document.getElementById('mixerBtn').onclick=()=>buy('mixer',1400,5);
+document.getElementById('craneBtn').onclick=()=>buy('crane',3000,10);
+document.getElementById('rentCraneBtn').onclick=()=>{if(s.crane){toast('У тебя уже есть собственный кран');return;}if(s.rentedCrane){toast('Кран уже арендован для текущего объекта');return;}if(s.cash<700){toast('Не хватает 700 ₽ на аренду крана');return;}s.cash-=700;s.rentedCrane=true;toast('Кран арендован на текущий объект: +10% к работе');render();};
+document.getElementById('foremanBtn').onclick=()=>buy('foreman',1800,5);
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+ ['company','upgrades','contracts','shop'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.tab);
+});
+
+document.querySelectorAll('.projectChoice').forEach(el=>el.onclick=()=>{
+ if(s.progress!==0||s.stage!==0){toast('Заверши или сдай текущий объект, чтобы сменить проект');return;}
+ s.projectType=el.dataset.project;s.floors=0;
+ toast('Выбран объект: '+project().name);render();
+});
+render();
+</script>
+</body></html>

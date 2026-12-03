@@ -313,7 +313,8 @@ async function pushCloudSave(){
 
   cloudStatus('☁️ Прогресс сохранён в облаке.');
  }catch(error){
-  cloudStatus('⚠️ Ошибка облачного сохранения. Локальный прогресс сохранён.');
+console.error('Cloud save error:',error);
+cloudStatus('⚠️ Ошибка облака: '+(error.message||'неизвестная ошибка'));
  }finally{
   cloudSaving=false;
 
@@ -333,15 +334,13 @@ function save(){
 }
 
 async function initCloudSave(){
-  cloudStatus('ТЕСТ: JavaScript запущен');
-
  if(tg){
   tg.ready();
   tg.expand();
  }
 
  if(!initData){
-  cloudStatus('Локальное сохранение. Открой игру через Telegram.');
+  cloudStatus('⚠️ Нет авторизации Telegram. Открой игру через бота.');
   render();
   return;
  }
@@ -352,7 +351,6 @@ async function initCloudSave(){
   const result=await cloudRequest('/api/load');
 
   if(result.save&&typeof result.save==='object'){
-
    s={...defaults,...result.save};
 
    if(!Array.isArray(s.contractsTaken)){
@@ -382,12 +380,15 @@ async function initCloudSave(){
 
   render();
 
+  save();
+
  }catch(error){
+  console.error('Cloud load error:',error);
 
   cloudEnabled=false;
   cloudReady=false;
 
-  cloudStatus('⚠️ Сервер недоступен. Играем с локальным сохранением.');
+  cloudStatus('⚠️ Ошибка облака: '+(error.message||'неизвестная ошибка'));
 
   render();
  }
@@ -2011,6 +2012,7 @@ document.querySelectorAll('[data-tab]').forEach(button=>{
 render();
 
 // Облачное сохранение запускается только после подключения нового модуля.
+
 initCloudSave();
 
 // ===== КОНЕЦ ЭКОНОМИЧЕСКОГО ОБНОВЛЕНИЯ 0.7 =====

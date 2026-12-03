@@ -1,0 +1,2 @@
+# stroymagnat-game
+Игра

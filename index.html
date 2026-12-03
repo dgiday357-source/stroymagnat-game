@@ -1159,7 +1159,855 @@ document.querySelectorAll('[data-tab]').forEach(button=>{
 });
 
 // Запускаем облачное сохранение
+
+// ======================================================
+// СТРОЙМАГНАТ 0.7 — НОВАЯ ЭКОНОМИКА
+// Совместимо со старыми сохранениями, рейтингом и чатом
+// ======================================================
+
+// Новые параметры. Старые сохранения не обнуляются.
+const economyDefaults = {
+ debt: 0,
+ creditScore: 100,
+ creditCount: 0,
+ missedPayments: 0,
+ workActions: 0,
+ marketFactor: 1,
+ marketEvent: 'Обычная рыночная ситуация',
+ marketEventLeft: 0,
+ warehouse: false,
+ supplyDepartment: false,
+ financeDepartment: false,
+ totalRevenue: 0,
+ totalExpenses: 0,
+ totalInterest: 0,
+ totalProfit: 0,
+ bankruptcyCount: 0,
+ restructuringUsed: false,
+ economyHistory: [],
+ activeContract: null
+};
+
+Object.entries(economyDefaults).forEach(([key,value])=>{
+ if(s[key]===undefined)s[key]=value;
+});
+
+if(!Array.isArray(s.economyHistory))s.economyHistory=[];
+if(!Number.isFinite(Number(s.debt)))s.debt=0;
+if(!Number.isFinite(Number(s.creditScore)))s.creditScore=100;
+
+s.debt=Math.max(0,Number(s.debt)||0);
+s.creditScore=Math.max(0,Math.min(100,Number(s.creditScore)||100));
+
+// Форматирование денег
+function econMoney(value){
+ return fmt(Math.round(Number(value)||0))+' ₽';
+}
+
+// Финансовая история
+function econLog(title,amount,type){
+ amount=Math.round(Number(amount)||0);
+ if(!amount)return;
+
+ s.economyHistory.unshift({
+  title,
+  amount,
+  type,
+  date:new Date().toLocaleString('ru-RU')
+ });
+
+ s.economyHistory=s.economyHistory.slice(0,40);
+
+ if(type==='income'){
+  s.totalRevenue+=amount;
+  s.totalProfit+=amount;
+ }else if(type==='expense'){
+  s.totalExpenses+=amount;
+  s.totalProfit-=amount;
+ }else if(type==='interest'){
+  s.totalInterest+=amount;
+  s.totalExpenses+=amount;
+  s.totalProfit-=amount;
+ }
+
+ save();
+}
+
+// Расходы с защитой от отрицательного баланса
+function econCharge(amount,title){
+ amount=Math.max(0,Math.round(amount));
+
+ if(s.cash<amount){
+  s.missedPayments++;
+  s.creditScore=Math.max(0,s.creditScore-2);
+  toast('Не хватает денег! Финансовые трудности компании.');
+  save();
+  renderEconomy();
+  return false;
+ }
+
+ s.cash-=amount;
+ econLog(title,amount,'expense');
+ return true;
+}
+
+// Доход
+function econIncome(amount,title){
+ amount=Math.max(0,Math.round(amount));
+ s.cash+=amount;
+ econLog(title,amount,'income');
+}
+
+// События рынка
+const marketEvents=[
+ {
+  name:'Подорожание бетона',
+  factor:1.2,
+  text:'Бетон подорожал на 20%. Строительные расходы выросли.'
+ },
+ {
+  name:'Дефицит арматуры',
+  factor:1.25,
+  text:'Арматура подорожала на 25%. Снабжение стало дороже.'
+ },
+ {
+  name:'Стабилизация рынка',
+  factor:0.9,
+  text:'Поставщики снизили цены. Расходы уменьшились на 10%.'
+ },
+ {
+  name:'Выгодные поставки',
+  factor:0.8,
+  text:'Удалось найти выгодного поставщика. Материалы дешевле на 20%.'
+ },
+ {
+  name:'Рост стоимости доставки',
+  factor:1.15,
+  text:'Логистика подорожала на 15%.'
+ }
+];
+
+function econNewMarketEvent(){
+ const event=marketEvents[Math.floor(Math.random()*marketEvents.length)];
+
+ s.marketEvent=event.name;
+ s.marketFactor=event.factor;
+ s.marketEventLeft=8;
+
+ toast('📊 Рынок: '+event.name);
+}
+
+// Производственные расходы
+function econWorkCost(){
+ let base=12+s.workers*3+s.power*0.5;
+
+ if(s.warehouse)base*=0.9;
+ if(s.supplyDepartment)base*=0.85;
+
+ return Math.round(base*s.marketFactor);
+}
+
+// Проценты по кредиту начисляются только за игровые действия.
+// За отсутствие игрока в игре деньги не списываются.
+function econWorkInterest(){
+ s.workActions++;
+
+ if(s.marketEventLeft>0){
+  s.marketEventLeft--;
+  if(s.marketEventLeft===0){
+   s.marketFactor=1;
+   s.marketEvent='Обычная рыночная ситуация';
+  }
+ }
+
+ if(s.workActions%10===0&&s.debt>0){
+  const interest=Math.max(1,Math.round(s.debt*0.01));
+  s.debt+=interest;
+  econLog('Проценты по кредиту',interest,'interest');
+  toast('🏦 Начислены проценты: '+econMoney(interest));
+ }
+
+ if(s.workActions%12===0){
+  econNewMarketEvent();
+ }
+}
+
+// ======================================================
+// ФИНАНСОВАЯ ВКЛАДКА
+// ======================================================
+
+const economyStyle=document.createElement('style');
+
+economyStyle.textContent=`
+.econ-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ margin:12px 0;
+}
+.econ-stat{
+ background:#243548;
+ border:1px solid #3b5064;
+ border-radius:12px;
+ padding:12px;
+ min-width:0;
+}
+.econ-stat small{
+ color:var(--muted);
+ display:block;
+ font-size:10px;
+}
+.econ-stat b{
+ display:block;
+ font-size:18px;
+ margin-top:5px;
+ overflow-wrap:anywhere;
+}
+.econ-positive{color:#57d69a}
+.econ-negative{color:#ff8585}
+.econ-neutral{color:var(--gold)}
+.econ-line{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ align-items:center;
+ padding:9px 0;
+ border-bottom:1px solid #304357;
+ font-size:12px;
+}
+.econ-line:last-child{border-bottom:0}
+.econ-history{
+ max-height:260px;
+ overflow:auto;
+}
+.econ-event{
+ background:#34465a;
+ border:1px solid #52677b;
+ border-radius:12px;
+ padding:12px;
+ margin:10px 0;
+ font-size:12px;
+ line-height:1.5;
+}
+.econ-buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+}
+.econ-buttons button{
+ margin-top:7px;
+}
+.econ-small{
+ font-size:11px;
+ color:var(--muted);
+ line-height:1.5;
+}
+.econ-risk{
+ background:#3c2929;
+ border:1px solid #845252;
+ border-radius:12px;
+ padding:12px;
+ margin:10px 0;
+}
+`;
+
+document.head.append(economyStyle);
+
+// Добавляем седьмую вкладку
+const economyTab=document.createElement('button');
+economyTab.dataset.tab='finance';
+economyTab.textContent='💰 Финансы';
+tabsElement.append(economyTab);
+
+// Экран финансов
+const economySection=document.createElement('section');
+
+economySection.className='card';
+economySection.id='finance';
+economySection.hidden=true;
+
+economySection.innerHTML=`
+ <div class="cardhead">
+  <h2>💰 Финансы компании</h2>
+  <span class="muted">Версия 0.7</span>
+ </div>
+
+ <div class="econ-grid">
+  <div class="econ-stat">
+   <small>ДЕНЬГИ НА СЧЁТУ</small>
+   <b class="econ-positive" id="econCash">—</b>
+  </div>
+  <div class="econ-stat">
+   <small>ЗАДОЛЖЕННОСТЬ</small>
+   <b class="econ-negative" id="econDebt">—</b>
+  </div>
+  <div class="econ-stat">
+   <small>ОБЩАЯ ВЫРУЧКА</small>
+   <b id="econRevenue">—</b>
+  </div>
+  <div class="econ-stat">
+   <small>ОБЩИЕ РАСХОДЫ</small>
+   <b id="econExpenses">—</b>
+  </div>
+  <div class="econ-stat">
+   <small>ЧИСТЫЙ РЕЗУЛЬТАТ</small>
+   <b id="econProfit">—</b>
+  </div>
+  <div class="econ-stat">
+   <small>КРЕДИТНЫЙ РЕЙТИНГ</small>
+   <b id="econCreditScore">—</b>
+  </div>
+ </div>
+
+ <h3 style="font-size:14px">📊 Рыночная ситуация</h3>
+ <div class="econ-event" id="econMarket">
+  Рынок стабилен.
+ </div>
+
+ <h3 style="font-size:14px">🏦 Банковское обслуживание</h3>
+ <div class="econ-stat">
+  <small>ТЕКУЩИЙ ДОЛГ</small>
+  <b id="econBankDebt">0 ₽</b>
+  <div class="econ-small">
+   Проценты начисляются после каждых 10 выполненных игровых действий.
+  </div>
+ </div>
+
+ <div class="econ-buttons">
+  <button id="econLoanSmall">Взять 3 000 ₽</button>
+  <button id="econLoanLarge">Взять 5 000 ₽</button>
+  <button class="secondary" id="econPay1000">Погасить 1 000 ₽</button>
+  <button class="secondary" id="econPayAll">Погасить весь долг</button>
+ </div>
+
+ <p class="econ-small">
+  Кредит увеличивает задолженность с учётом процентов при выдаче.
+  Дополнительные проценты начисляются по мере игровой активности.
+ </p>
+
+ <h3 style="font-size:14px">🏢 Развитие инфраструктуры</h3>
+ <div class="upgrade">
+  <b>📦 Собственный склад</b>
+  <small>Снижает стоимость производственных расходов на 10%.</small>
+  <button id="econWarehouse">Купить · 3 000 ₽</button>
+ </div>
+
+ <div class="upgrade" style="margin-top:9px">
+  <b>🚚 Отдел снабжения</b>
+  <small>Снижает расходы на производство ещё на 15%.</small>
+  <button id="econSupply">Открыть · 5 000 ₽</button>
+ </div>
+
+ <div class="upgrade" style="margin-top:9px">
+  <b>📊 Финансовый отдел</b>
+  <small>Снижает начисляемые проценты по кредиту вдвое.</small>
+  <button id="econFinance">Открыть · 8 000 ₽</button>
+ </div>
+
+ <h3 style="font-size:14px">📚 Финансовая история</h3>
+ <div class="econ-stat econ-history" id="econHistory">
+  Пока операций нет.
+ </div>
+
+ <h3 style="font-size:14px">⚠️ Финансовая устойчивость</h3>
+ <div id="econRisk"></div>
+
+ <div class="econ-buttons">
+  <button class="secondary" id="econRestructure">Реструктуризация</button>
+  <button id="econBankruptcy">Банкротство</button>
+ </div>
+
+ <p class="econ-small">
+  Реструктуризация уменьшает долг, но снижает репутацию.
+  Банкротство — крайняя мера. Перед ним внимательно оцени последствия.
+ </p>
+`;
+
+chatSection.after(economySection);
+
+// ======================================================
+// ОТРИСОВКА ФИНАНСОВ
+// ======================================================
+
+function renderEconomy(){
+ const set=(id,value)=>{
+  const el=document.getElementById(id);
+  if(el)el.textContent=value;
+ };
+
+ set('econCash',econMoney(s.cash));
+ set('econDebt',econMoney(s.debt));
+ set('econBankDebt',econMoney(s.debt));
+ set('econRevenue',econMoney(s.totalRevenue));
+ set('econExpenses',econMoney(s.totalExpenses));
+ set('econProfit',econMoney(s.totalProfit));
+ set('econCreditScore',Math.round(s.creditScore)+'/100');
+
+ const profit=document.getElementById('econProfit');
+ if(profit){
+  profit.className=s.totalProfit>=0?'econ-positive':'econ-negative';
+ }
+
+ set(
+  'econMarket',
+  '📈 '+s.marketEvent+
+  ' · Коэффициент расходов: '+Math.round(s.marketFactor*100)+'%'+
+  (s.marketEventLeft>0?' · Осталось действий: '+s.marketEventLeft:'')
+ );
+
+ const history=document.getElementById('econHistory');
+
+ if(history){
+  history.replaceChildren();
+
+  if(!s.economyHistory.length){
+   history.textContent='Пока операций нет.';
+  }else{
+   s.economyHistory.slice(0,15).forEach(item=>{
+    const row=document.createElement('div');
+    row.className='econ-line';
+
+    const left=document.createElement('span');
+    left.textContent=item.title;
+
+    const right=document.createElement('b');
+    right.textContent=(item.type==='income'?'+':'-')+econMoney(item.amount);
+    right.className=item.type==='income'?'econ-positive':'econ-negative';
+
+    row.append(left,right);
+    history.append(row);
+   });
+  }
+ }
+
+ const risk=document.getElementById('econRisk');
+
+ if(risk){
+  if(s.missedPayments>=3){
+   risk.className='econ-risk';
+   risk.textContent='🚨 Критическая ситуация! Компания испытывает серьёзные финансовые трудности. Рассмотри реструктуризацию.';
+  }else if(s.missedPayments>=1||s.debt>s.cash){
+   risk.className='econ-event';
+   risk.textContent='⚠️ Финансовый риск повышен. Следи за балансом и задолженностью.';
+  }else{
+   risk.className='econ-stat';
+   risk.textContent='✅ Финансовое положение стабильное.';
+  }
+ }
+
+ const loanSmall=document.getElementById('econLoanSmall');
+ const loanLarge=document.getElementById('econLoanLarge');
+
+ if(loanSmall)loanSmall.disabled=s.debt>=(5000+s.rep*1000)||s.creditScore<15;
+ if(loanLarge)loanLarge.disabled=s.debt>=(5000+s.rep*1000)||s.creditScore<15;
+
+ const pay1000=document.getElementById('econPay1000');
+ const payAll=document.getElementById('econPayAll');
+
+ if(pay1000)pay1000.disabled=s.debt<=0||s.cash<Math.min(1000,s.debt);
+ if(payAll)payAll.disabled=s.debt<=0||s.cash<s.debt;
+
+ const restructure=document.getElementById('econRestructure');
+ if(restructure)restructure.disabled=s.debt<=0||s.missedPayments<2||s.restructuringUsed;
+
+ const bankruptcy=document.getElementById('econBankruptcy');
+ if(bankruptcy)bankruptcy.disabled=s.missedPayments<3;
+
+ const warehouse=document.getElementById('econWarehouse');
+ const supply=document.getElementById('econSupply');
+ const finance=document.getElementById('econFinance');
+
+ if(warehouse){
+  warehouse.disabled=s.warehouse||s.cash<3000;
+  warehouse.textContent=s.warehouse?'Куплено ✓':'Купить · 3 000 ₽';
+ }
+
+ if(supply){
+  supply.disabled=s.supplyDepartment||s.cash<5000;
+  supply.textContent=s.supplyDepartment?'Открыт ✓':'Открыть · 5 000 ₽';
+ }
+
+ if(finance){
+  finance.disabled=s.financeDepartment||s.cash<8000;
+  finance.textContent=s.financeDepartment?'Открыт ✓':'Открыть · 8 000 ₽';
+ }
+}
+
+// Подключаем финансовую отрисовку к обычному render()
+const originalRenderForEconomy=render;
+
+render=function(){
+ originalRenderForEconomy();
+ renderEconomy();
+};
+
+// ======================================================
+// БАНК
+// ======================================================
+
+function econTakeLoan(principal){
+ principal=Math.round(principal);
+
+ const limit=5000+s.rep*1000;
+
+ if(s.debt>=limit){
+  toast('Банк не одобряет новый кредит: превышен лимит.');
+  return;
+ }
+
+ if(s.creditScore<15){
+  toast('Слишком низкий кредитный рейтинг.');
+  return;
+ }
+
+ const interestRate=s.financeDepartment?0.04:0.08;
+ const interest=Math.round(principal*interestRate);
+ const total=principal+interest;
+
+ s.cash+=principal;
+ s.debt+=total;
+ s.creditCount++;
+
+ econLog('Получен кредит',principal,'income');
+ econLog('Комиссия и проценты банка',interest,'interest');
+
+ toast('Кредит получен: '+econMoney(principal));
+ render();
+}
+
+function econRepay(amount){
+ amount=Math.min(Math.round(amount),s.debt);
+
+ if(amount<=0)return;
+
+ if(s.cash<amount){
+  toast('Недостаточно денег для погашения.');
+  return;
+ }
+
+ s.cash-=amount;
+ s.debt-=amount;
+ s.creditScore=Math.min(100,s.creditScore+1);
+
+ econLog('Погашение кредита',amount,'expense');
+
+ if(s.debt===0){
+  s.creditScore=Math.min(100,s.creditScore+5);
+  toast('Кредит полностью погашен!');
+ }else{
+  toast('Платёж банку выполнен.');
+ }
+
+ render();
+}
+
+document.getElementById('econLoanSmall').onclick=()=>econTakeLoan(3000);
+document.getElementById('econLoanLarge').onclick=()=>econTakeLoan(5000);
+
+document.getElementById('econPay1000').onclick=()=>econRepay(1000);
+document.getElementById('econPayAll').onclick=()=>econRepay(s.debt);
+
+// ======================================================
+// ИНФРАСТРУКТУРА
+// ======================================================
+
+document.getElementById('econWarehouse').onclick=()=>{
+ if(s.warehouse)return;
+ if(!econCharge(3000,'Покупка собственного склада'))return;
+ s.warehouse=true;
+ toast('Склад введён в эксплуатацию!');
+ render();
+};
+
+document.getElementById('econSupply').onclick=()=>{
+ if(s.supplyDepartment)return;
+ if(!econCharge(5000,'Создание отдела снабжения'))return;
+ s.supplyDepartment=true;
+ toast('Отдел снабжения создан!');
+ render();
+};
+
+document.getElementById('econFinance').onclick=()=>{
+ if(s.financeDepartment)return;
+ if(!econCharge(8000,'Создание финансового отдела'))return;
+ s.financeDepartment=true;
+ toast('Финансовый отдел создан!');
+ render();
+};
+
+// ======================================================
+// РЕСТРУКТУРИЗАЦИЯ И БАНКРОТСТВО
+// ======================================================
+
+document.getElementById('econRestructure').onclick=()=>{
+ if(s.debt<=0||s.missedPayments<2||s.restructuringUsed){
+  toast('Реструктуризация пока недоступна.');
+  return;
+ }
+
+ const oldDebt=s.debt;
+ s.debt=Math.round(s.debt*0.75);
+ const forgiven=oldDebt-s.debt;
+
+ s.rep=Math.max(0,s.rep-2);
+ s.creditScore=Math.max(0,s.creditScore-15);
+ s.missedPayments=0;
+ s.restructuringUsed=true;
+
+ econLog('Списание части долга при реструктуризации',forgiven,'income');
+
+ toast('Долг уменьшен на 25%. Репутация снижена.');
+ render();
+};
+
+document.getElementById('econBankruptcy').onclick=()=>{
+ if(s.missedPayments<3){
+  toast('Для объявления банкротства пока нет оснований.');
+  return;
+ }
+
+ const accepted=confirm(
+  'Объявить компанию банкротом?\\n\\n'+
+  'Долг будет списан, но репутация снизится на 5 пунктов. '+
+  'Текущий объект и незавершённый контракт будут потеряны. '+
+  'Улучшения и достижения сохранятся.'
+ );
+
+ if(!accepted)return;
+
+ s.debt=0;
+ s.cash=1000;
+ s.rep=Math.max(0,s.rep-5);
+ s.progress=0;
+ s.stage=0;
+ s.activeContract=null;
+ s.missedPayments=0;
+ s.creditScore=20;
+ s.bankruptcyCount++;
+ s.restructuringUsed=false;
+
+ econLog('Банкротство и перезапуск компании',1000,'income');
+
+ toast('Компания прошла процедуру банкротства. Начинаем восстановление.');
+ render();
+};
+
+// ======================================================
+// НОВАЯ МОДЕЛЬ РАБОТЫ НА СТРОЙКЕ
+// ======================================================
+
+document.getElementById('workBtn').onclick=()=>{
+ if(s.progress>=100)return;
+
+ const expense=econWorkCost();
+
+ if(!econCharge(expense,'Материалы, зарплата и производство')){
+  render();
+  return;
+ }
+
+ s.progress=Math.min(
+  100,
+  s.progress+s.power+(s.rentedCrane?10:0)
+ );
+
+ econWorkInterest();
+
+ if(Math.random()<0.12){
+  s.siteEvent++;
+
+  if(Math.random()<0.5){
+   s.quality=Math.max(20,s.quality-5);
+   toast('Замечание технадзора: проверь качество работ.');
+  }else{
+   s.safety=Math.max(20,s.safety-5);
+   toast('Проверка безопасности: обнаружено нарушение.');
+  }
+ }
+
+ render();
+};
+
+// ======================================================
+// НОВЫЕ РАСЧЁТЫ ПРИ ПЕРЕХОДЕ МЕЖДУ ЭТАПАМИ
+// ======================================================
+
+document.getElementById('startBtn').onclick=()=>{
+ if(s.progress!==100)return;
+
+ if(s.stage<4){
+  const stageIncome=[600,900,1200,1500][s.stage];
+  const nextStageCost=costs[s.stage+1];
+
+  if(s.cash+stageIncome<nextStageCost){
+   s.missedPayments++;
+   s.creditScore=Math.max(0,s.creditScore-2);
+   toast('Не хватает средств для следующего этапа.');
+   render();
+   return;
+  }
+
+  econIncome(stageIncome,'Промежуточный платёж заказчика');
+
+  if(nextStageCost>0){
+   econCharge(nextStageCost,'Затраты на следующий этап');
+  }
+
+  s.stage++;
+  s.progress=0;
+  s.rentedCrane=false;
+
+  toast(
+   'Получен платёж '+econMoney(stageIncome)+
+   '. Следующий этап: '+econMoney(nextStageCost)
+  );
+
+ }else{
+  const bonus=Math.round((s.quality+s.safety)/20)*100;
+  const payout=6500+bonus;
+
+  econIncome(payout,'Окончательный расчёт за объект');
+
+  s.rep+=(s.quality>=80&&s.safety>=80)?2:1;
+  s.completed++;
+  s.stage=0;
+  s.progress=0;
+  s.floors=0;
+
+  s.quality=Math.min(100,s.quality+10);
+  s.safety=Math.min(100,s.safety+10);
+
+  s.missedPayments=0;
+  s.restructuringUsed=false;
+
+  toast('Объект сдан! Получено '+econMoney(payout));
+ }
+
+ render();
+};
+
+// ======================================================
+// КОНТРАКТЫ: АВАНС И ОКОНЧАТЕЛЬНЫЙ РАСЧЁТ
+// ======================================================
+
+const econOriginalRenderContracts=renderContracts;
+
+renderContracts=function(){
+ econOriginalRenderContracts();
+
+ contractData.forEach(c=>{
+  const button=document.getElementById('contract'+c.id);
+  if(!button)return;
+
+  if(s.activeContract&&s.activeContract.id===c.id){
+   button.disabled=false;
+   button.textContent='Сдать контракт · получить остаток';
+  }
+ });
+};
+
+contractData.forEach(c=>{
+ const button=document.getElementById('contract'+c.id);
+ if(!button)return;
+
+ button.onclick=()=>{
+  if(s.contractsTaken.includes(c.id))return;
+
+  // Первый шаг: заключение договора и аванс
+  if(!s.activeContract){
+   if(s.cash<c.cost){
+    toast('Не хватает денег для начала контракта.');
+    return;
+   }
+
+   const advance=Math.round(c.reward*0.35);
+
+   if(!econCharge(c.cost,'Начальные расходы по '+c.label))return;
+
+   econIncome(advance,'Аванс заказчика: '+c.label);
+
+   s.activeContract={
+    id:c.id,
+    label:c.label,
+    reward:c.reward,
+    cost:c.cost,
+    advance
+   };
+
+   toast('Контракт заключён. Аванс получен.');
+   render();
+   return;
+  }
+
+  // Второй шаг: завершение контракта
+  if(s.activeContract.id!==c.id){
+   toast('Сначала заверши текущий контракт.');
+   return;
+  }
+
+  const remaining=c.reward-s.activeContract.advance;
+
+  econIncome(remaining,'Окончательный расчёт: '+c.label);
+
+  s.rep+=c.rep;
+  s.contractsTaken.push(c.id);
+  s.contractsDone++;
+  s.activeContract=null;
+
+  toast(c.label+' сдан! Контракт завершён.');
+  render();
+ };
+});
+
+// ======================================================
+// ПЕРЕХОД МЕЖДУ ВСЕМИ ВКЛАДКАМИ
+// ======================================================
+
+switchGameTab=function(tab){
+ document.querySelectorAll('[data-tab]').forEach(button=>{
+  button.classList.toggle('active',button.dataset.tab===tab);
+ });
+
+ [
+  'company',
+  'upgrades',
+  'contracts',
+  'leaderboard',
+  'shop',
+  'chat',
+  'finance'
+ ].forEach(id=>{
+  const section=document.getElementById(id);
+  if(section)section.hidden=id!==tab;
+ });
+
+ if(chatPollTimer){
+  clearInterval(chatPollTimer);
+  chatPollTimer=null;
+ }
+
+ if(tab==='leaderboard')loadLeaderboard();
+
+ if(tab==='chat'){
+  loadChat();
+  chatPollTimer=setInterval(loadChat,5000);
+ }
+
+ if(tab==='finance')renderEconomy();
+};
+
+document.querySelectorAll('[data-tab]').forEach(button=>{
+ button.onclick=()=>switchGameTab(button.dataset.tab);
+});
+
+// Финальная отрисовка
+render();
+
+// Облачное сохранение запускается только после подключения нового модуля.
 initCloudSave();
+
+// ===== КОНЕЦ ЭКОНОМИЧЕСКОГО ОБНОВЛЕНИЯ 0.7 =====
+
 
 // ===== КОНЕЦ ГЛОБАЛЬНОГО ЧАТА =====
 
